@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "solarcooker:cooking/reflector_factor_zero",
+  "environment": "solarcooker:default",
+  "structure": "solarcooker:platform",
+  "max_ticks": 100
+}
