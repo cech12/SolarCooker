@@ -5,6 +5,7 @@ import de.cech12.solarcooker.ModTags;
 import de.cech12.solarcooker.blockentity.SolarCookerBlockEntity;
 import de.cech12.solarcooker.gametest.Cookers;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
+import de.cech12.solarcooker.gametest.Night;
 import de.cech12.solarcooker.gametest.TestUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,7 +35,7 @@ public final class SunlightTests {
         tests.add("sunlight/glass_roof", helper -> roof(helper, Blocks.GLASS, true));
         tests.add("sunlight/stone_roof", helper -> roof(helper, Blocks.STONE, false));
         tests.add("sunlight/rain", SunlightTests::rain);
-        tests.add("sunlight/night", SunlightTests::night);
+        tests.add("sunlight/night", helper -> Night.run(helper, () -> night(helper)));
         tests.add("sunlight/shining_block_distance", SunlightTests::shiningBlockDistance);
         tests.add("sunlight/blocks_below_the_shining_block", SunlightTests::blocksBelowTheShiningBlock);
         tests.add("sunlight/shining_blocks_of_data_packs", SunlightTests::shiningBlocksOfDataPacks);
