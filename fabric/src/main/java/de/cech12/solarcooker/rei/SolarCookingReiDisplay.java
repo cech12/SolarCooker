@@ -49,7 +49,7 @@ public class SolarCookingReiDisplay extends BasicDisplay {
 
     @Override
     public CategoryIdentifier<?> getCategoryIdentifier() {
-        return SolarCookingReiDisplayCategory.ID;
+        return SolarCookerReiCommonPlugin.SOLAR_COOKING_ID;
     }
 
     @Override

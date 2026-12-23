@@ -37,6 +37,14 @@ versionRange="${rei_version_range}"
 referralUrl="https://github.com/shedaniel/RoughlyEnoughItems"
 ordering="NONE"
 side="BOTH"
+# needed by REI: older versions crash with NeoForge 26.3 (wrong mixin target)
+[[dependencies.${mod_id}]]
+modId="architectury"
+type="optional"
+versionRange="${architectury_neoforge_version_range}"
+referralUrl="https://github.com/architectury/architectury-api"
+ordering="NONE"
+side="BOTH"
 [[dependencies.${mod_id}]]
 modId="theoneprobe"
 type="optional"

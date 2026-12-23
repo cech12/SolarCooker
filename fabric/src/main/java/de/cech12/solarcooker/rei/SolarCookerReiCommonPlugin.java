@@ -3,6 +3,7 @@ package de.cech12.solarcooker.rei;
 import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.crafting.SolarCookingRecipe;
 import de.cech12.solarcooker.platform.Services;
+import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.DisplaySerializerRegistry;
 import me.shedaniel.rei.api.common.plugins.REICommonPlugin;
 import me.shedaniel.rei.api.common.registry.display.ServerDisplayRegistry;
@@ -11,6 +12,9 @@ import net.minecraft.world.item.crafting.RecipeType;
 
 @SuppressWarnings("unused")
 public class SolarCookerReiCommonPlugin implements REICommonPlugin {
+
+    //must not be part of the category, because the category is a client class that does not exist on dedicated servers
+    public static final CategoryIdentifier<SolarCookingReiDisplay> SOLAR_COOKING_ID = CategoryIdentifier.of(Constants.MOD_ID, Constants.SOLAR_COOKING_NAME);
 
     @Override
     public void registerDisplays(ServerDisplayRegistry registry) {
