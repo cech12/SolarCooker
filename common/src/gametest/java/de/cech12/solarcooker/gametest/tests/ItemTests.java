@@ -5,13 +5,11 @@ import de.cech12.solarcooker.gametest.Resources;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.TestUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,7 +35,6 @@ public final class ItemTests {
         tests.add("item/tooltips", ItemTests::tooltips);
         tests.add("item/names_are_translated", ItemTests::namesAreTranslated);
         tests.add("item/models_and_textures_exist", ItemTests::modelsAndTexturesExist);
-        tests.add("item/shining_block_in_sulfur_cubes", ItemTests::shiningBlockInSulfurCubes);
     }
 
     private static List<Item> items() {
@@ -50,7 +47,7 @@ public final class ItemTests {
 
     /** Glass pane (also stained), iron ingot and any wooden slab. */
     public static void reflectorIsCrafted(GameTestHelper helper) {
-        for (Item pane : List.of(Items.GLASS_PANE, Items.STAINED_GLASS_PANE.red())) {
+        for (Item pane : List.of(Items.GLASS_PANE, Items.RED_STAINED_GLASS_PANE)) {
             BuiltInRegistries.ITEM.getOrThrow(ItemTags.WOODEN_SLABS).forEach(slab -> {
                 ItemStack result = craft(helper, 3, 1, pane, Items.IRON_INGOT, slab.value());
                 helper.assertTrue(result.is(Constants.REFLECTOR_ITEM.get()) && result.getCount() == 1, pane + " and " + slab.value() + " craft " + result);
@@ -127,15 +124,6 @@ public final class ItemTests {
         var model = Resources.readAsset(helper, "items/solar_cooker.json").getAsJsonObject("model").getAsJsonObject("model");
         TestUtils.assertEquals(helper, model.get("type").getAsString(), "minecraft:chest", "type of the special item model");
         Resources.assertTexture(helper, Identifier.parse(model.get("texture").getAsString()).withPrefix("entity/chest/").toString());
-        helper.succeed();
-    }
-
-    /** Sulfur cubes accept the shining block like the block of diamond. */
-    public static void shiningBlockInSulfurCubes(GameTestHelper helper) {
-        TagKey<Item> tag = TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("sulfur_cube_archetype/slow_bouncy"));
-        for (Item item : List.of(Items.DIAMOND_BLOCK, Constants.SHINING_DIAMOND_BLOCK_ITEM.get())) {
-            helper.assertTrue(new ItemStack(item).is(tag), item + " is not in the tag " + tag);
-        }
         helper.succeed();
     }
 

@@ -74,13 +74,7 @@ public class ForgeConfigHelper implements IConfigHelper {
 
     @Override
     public RecipeType<? extends AbstractCookingRecipe> getRecipeType() {
-        return switch (VANILLA_RECIPE_TYPE.get()) {
-            case "smoking" -> RecipeType.SMOKING;
-            case "smelting" -> RecipeType.SMELTING;
-            case "campfire_cooking" -> RecipeType.CAMPFIRE_COOKING;
-            case "blasting" -> RecipeType.BLASTING;
-            default -> VANILLA_RECIPE_TYPE_DEFAULT;
-        };
+        return this.getRecipeTypeByOption(VANILLA_RECIPE_TYPE);
     }
 
     @Override

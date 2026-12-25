@@ -20,6 +20,12 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class SolarCookerContainer extends AbstractContainerMenu {
+    //indexes of the slots: input, output, 2 reflectors, 27 inventory slots, 9 hotbar slots
+    private static final int REFLECTOR_SLOTS = 2;
+    private static final int PLAYER_SLOTS = 4;
+    private static final int HOTBAR_SLOTS = PLAYER_SLOTS + 27;
+    private static final int HOTBAR_END = HOTBAR_SLOTS + 9;
+
     private final RecipeType<? extends AbstractCookingRecipe> specificRecipeType;
     private final Container cooker;
     private final ContainerData data;
@@ -77,23 +83,25 @@ public class SolarCookerContainer extends AbstractContainerMenu {
             ItemStack itemstack1 = slot.getItem();
             itemstack = itemstack1.copy();
             if (index == 1) {
-                if (!this.moveItemStackTo(itemstack1, 2, 38, true)) {
+                if (!this.moveItemStackTo(itemstack1, PLAYER_SLOTS, HOTBAR_END, true)) {
                     return ItemStack.EMPTY;
                 }
                 slot.onQuickCraft(itemstack1, itemstack);
-            } else if (index != 0) {
+            } else if (index >= PLAYER_SLOTS) {
                 if (this.hasRecipe(itemstack1)) {
                     if (!this.moveItemStackTo(itemstack1, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (index >= 2 && index < 29) {
-                    if (!this.moveItemStackTo(itemstack1, 29, 38, false)) {
+                } else if (!this.moveItemStackTo(itemstack1, REFLECTOR_SLOTS, PLAYER_SLOTS, false)) { //only accept reflectors
+                    if (index < HOTBAR_SLOTS) {
+                        if (!this.moveItemStackTo(itemstack1, HOTBAR_SLOTS, HOTBAR_END, false)) {
+                            return ItemStack.EMPTY;
+                        }
+                    } else if (!this.moveItemStackTo(itemstack1, PLAYER_SLOTS, HOTBAR_SLOTS, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (index >= 29 && index < 38 && !this.moveItemStackTo(itemstack1, 2, 29, false)) {
-                    return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemstack1, 2, 38, false)) {
+            } else if (!this.moveItemStackTo(itemstack1, PLAYER_SLOTS, HOTBAR_END, false)) {
                 return ItemStack.EMPTY;
             }
 
