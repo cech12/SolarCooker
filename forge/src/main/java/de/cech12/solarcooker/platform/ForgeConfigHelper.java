@@ -74,11 +74,7 @@ public class ForgeConfigHelper implements IConfigHelper {
 
     @Override
     public RecipeType<? extends AbstractCookingRecipe> getRecipeType() {
-        try {
-            return this.getRecipeTypeByName(VANILLA_RECIPE_TYPE.get());
-        } catch (IllegalStateException ex) {
-            return VANILLA_RECIPE_TYPE_DEFAULT;
-        }
+        return this.getRecipeTypeByOption(VANILLA_RECIPE_TYPE);
     }
 
     @Override

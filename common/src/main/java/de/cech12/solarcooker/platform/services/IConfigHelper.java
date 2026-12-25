@@ -4,6 +4,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 
+import java.util.function.Supplier;
+
 /**
  * Common configuration helper service interface.
  */
@@ -81,6 +83,18 @@ public interface IConfigHelper {
      * @return configured value of the recipe blocked list option
      */
     String getRecipeBlockedList();
+
+    /**
+     * Gets the vanilla recipe type of a config option of Forge and NeoForge. The default is used while the config is not
+     * loaded.
+     */
+    default RecipeType<? extends AbstractCookingRecipe> getRecipeTypeByOption(final Supplier<String> option) {
+        try {
+            return this.getRecipeTypeByName(option.get());
+        } catch (IllegalStateException ex) {
+            return VANILLA_RECIPE_TYPE_DEFAULT;
+        }
+    }
 
     /**
      * Gets the vanilla recipe type of a config value. The default is used for unknown values.
