@@ -90,14 +90,10 @@ public interface IConfigHelper {
     default boolean isRecipeAllowed(final Identifier id) {
         String configValue = getRecipeBlockedList().trim();
         if (!configValue.isEmpty()) {
-            String[] ids = configValue.split(",");
-            if (ids.length < 1) {
-                return !(Identifier.parse(configValue).equals(id));
-            } else {
-                for (String recipeId : ids) {
-                    if (Identifier.parse(recipeId.trim()).equals(id)) {
-                        return false;
-                    }
+            for (String recipeId : configValue.split(",")) {
+                //tryParse returns null for invalid ids, which are ignored
+                if (id.equals(Identifier.tryParse(recipeId.trim()))) {
+                    return false;
                 }
             }
         }

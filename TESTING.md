@@ -142,19 +142,19 @@ are affected by a known issue (see below).
 |---|---|
 | Cooking time, result slot, input without recipe, changed input | `cooking/default_cooking_time`, `cooking/result_slot`, `cooking/input_without_recipe`, `cooking/changed_input_restarts` |
 | The progress is saved | `cooking/progress_is_saved` |
-| Cook time factor | `cooking/cook_time_factor`, `cooking/cook_time_factor_reduced_while_cooking`, `cooking/cook_time_factor_zero` (KI-2) |
-| Reflectors | `cooking/reflectors`, `cooking/reflectors_of_data_packs`, `cooking/reflector_factor_zero` (KI-2) |
-| Type of the vanilla recipes | `cooking/vanilla_recipe_type`, `cooking/time_of_fast_vanilla_recipes` (KI-3) |
-| Vanilla recipes can be disabled completely or one by one | `cooking/vanilla_recipes_can_be_disabled`, `cooking/recipes_can_be_blocked`, `cooking/invalid_blocked_recipe` (KI-4) |
+| Cook time factor | `cooking/cook_time_factor`, `cooking/cook_time_factor_reduced_while_cooking`, `cooking/cook_time_factor_zero` |
+| Reflectors | `cooking/reflectors`, `cooking/reflectors_of_data_packs`, `cooking/reflector_factor_zero` |
+| Type of the vanilla recipes | `cooking/vanilla_recipe_type`, `cooking/time_of_fast_vanilla_recipes` |
+| Vanilla recipes can be disabled completely or one by one | `cooking/vanilla_recipes_can_be_disabled`, `cooking/recipes_can_be_blocked`, `cooking/invalid_blocked_recipe` |
 | Special recipes have their own time and priority over vanilla recipes | `cooking/data_pack_recipes` |
-| Recipe type and serializer, conversion of vanilla recipes for JEI and REI | `recipe_type/serializer`, `recipe_type/vanilla_recipes_are_converted`, `recipe_type/shown_cooking_time` (KI-11) |
+| Recipe type and serializer, conversion of vanilla recipes for JEI and REI | `recipe_type/serializer`, `recipe_type/vanilla_recipes_are_converted`, `recipe_type/shown_cooking_time` |
 
 ### Menu and lid
 
 | Feature | Test(s) |
 |---|---|
 | Menu, slots, data for the arrow | `menu/opens`, `menu/slots`, `menu/shows_the_progress`, `menu/closes_when_the_player_is_away` |
-| Shift-click | `menu/shift_click_input`, `menu/shift_click_output`, `menu/shift_click_with_full_inventory`, `menu/shift_click_between_inventory_and_hotbar` (KI-5), `menu/shift_click_reflector` (KI-5), `menu/shift_click_uses_the_whole_hotbar` (KI-5) |
+| Shift-click | `menu/shift_click_input`, `menu/shift_click_output`, `menu/shift_click_with_full_inventory`, `menu/shift_click_between_inventory_and_hotbar`, `menu/shift_click_reflector`, `menu/shift_click_uses_the_whole_hotbar` |
 | Experience and unlocked recipes when taking the result | `menu/result_gives_experience_and_unlocks_the_recipe` |
 | The lid is open while a player uses the cooker or something is cooking | `menu/lid_opens`, `menu/lid_closes_if_the_player_disappears`, `menu/lid_closes_for_another_menu`, `menu/lid_opens_while_cooking` |
 
@@ -164,12 +164,12 @@ are affected by a known issue (see below).
 |---|---|
 | Registration, hardness, color, light, tool, shape | `block/is_registered`, `block/solar_cooker_properties`, `block/shining_block_properties` |
 | The front faces the player, rotation in structures | `block/faces_the_player`, `block/rotate_and_mirror` |
-| Drops of block and content | `block/drops_itself`, `block/drops_content`, `block/drops_can_be_destroyed_by_explosions` (KI-9) |
-| Collected experience | `block/drops_experience` (KI-6), `block/experience_is_saved` (KI-7) |
-| Renamed cookers | `block/named_cooker`, `block/named_cooker_drops_with_name` (KI-8) |
+| Drops of block and content | `block/drops_itself`, `block/drops_content`, `block/drops_can_be_destroyed_by_explosions` |
+| Collected experience | `block/drops_experience`, `block/experience_is_saved` |
+| Renamed cookers | `block/named_cooker`, `block/named_cooker_drops_with_name` |
 | Comparator signal, container methods | `block/comparator_signal`, `block/clear_content` |
 | Hoppers insert from the sides, extract the result below, nothing through the lid | `automation/hoppers_run_the_cooker`, `automation/hopper_above_does_not_insert` |
-| Pipes of other mods | `automation/pipes_can_run_the_cooker` (KI-13), `automation/pipes_respect_the_lid` (KI-10), `automation/pipes_only_extract_the_result` (KI-10) |
+| Pipes of other mods | `automation/pipes_can_run_the_cooker`, `automation/pipes_respect_the_lid`, `automation/pipes_only_extract_the_result` |
 
 ### Items, config and resources
 
@@ -179,7 +179,7 @@ are affected by a known issue (see below).
 | Creative tab, tooltips | `item/creative_tab`, `item/tooltips` |
 | Names in every shipped language, models and textures of every block state | `item/names_are_translated`, `item/models_and_textures_exist` |
 | Sulfur cubes accept the shining block | `item/shining_block_in_sulfur_cubes` |
-| Config defaults, also while the config is not loaded (Forge, NeoForge), and ranges | `config/default_values`, `config/default_values_while_not_loaded`, `config/recipe_type_while_not_loaded` (KI-12), `config/values_are_limited` |
+| Config defaults, also while the config is not loaded (Forge, NeoForge), and ranges | `config/default_values`, `config/default_values_while_not_loaded`, `config/recipe_type_while_not_loaded`, `config/values_are_limited` |
 | The config screen tooltips (Fabric) show the real defaults and ranges | `config/tooltips_show_defaults_and_ranges` |
 
 On Forge and NeoForge the config system corrects values outside the range when it loads the file. The adapters apply the
@@ -195,23 +195,7 @@ same correction, so there the tests check the range of the config definition, no
 
 ## Known issues
 
-These bugs were found by the tests and are not fixed yet. Their tests are marked with `KnownIssues`.
-
-| Id | Loader | Bug | Cause |
-|---|---|---|---|
-| KI-1 | NeoForge | The platform name is "Forge" | `NeoForgePlatformHelper#getPlatformName` |
-| KI-2 | all | With cook time factor 0 or reflector time factor 0 (both documented minimum values) nothing is ever finished | `tick` compares `cookTime == cookTimeTotal` after increasing the time, `>=` would work |
-| KI-3 | all | With the recipe types `smoking` and `blasting` the cooker needs eight times as long as smoker and blast furnace instead of four times | Since Minecraft 26.3 these recipes contain the time of the normal furnace, the block halves it. The mod does not |
-| KI-4 | all | An invalid id in the recipe blocked list (e.g. with a space or an upper case letter) crashes the game as soon as a cooker looks for a recipe | `IConfigHelper#isRecipeAllowed` uses `Identifier.parse`, which throws an exception |
-| KI-5 | all | Shift-click: items of the main inventory do not go to the hotbar, reflectors of the main inventory not into the reflector slots, other items may be moved to the reflector slots, the last two hotbar slots are never used | `SolarCookerContainer#quickMoveStack` ignores that the two reflector slots moved the player slots by two |
-| KI-6 | all | The collected experience is lost when the cooker is broken | Vanilla furnaces call `getRecipesToAwardAndPopExperience` in `preRemoveSideEffects`, the cooker does not |
-| KI-7 | all | The collected experience is lost when the world or chunk is unloaded | `usedRecipes` is not saved in `saveAdditional` |
-| KI-8 | all | Renamed cookers lose their name when they are broken | The loot table uses old keys that Minecraft 26.3 ignores (vanilla: `modifier`/`type`, `copy_components`) |
-| KI-9 | all | Solar cooker and shining block always survive explosions as item | Same files: old key `conditions` (vanilla: `condition`/`type`) |
-| KI-10 | NeoForge | Pipes of other mods can use the closed lid side and extract the input and the reflectors | `VanillaContainerWrapper` is registered, NeoForge uses `WorldlyContainerWrapper` for containers with sides |
-| KI-11 | all | The recipe display of special recipes shows a wrong time (3000 ticks are shown as 12000) | `SolarCookingRecipe#display` multiplies with the cook time factor, which does not apply to special recipes |
-| KI-12 | Forge, NeoForge | Reading the vanilla recipe type crashes while the config is not loaded, all other options have a fallback | `getRecipeType` does not handle the `IllegalStateException` |
-| KI-13 | NeoForge | If a pipe inserts the first item, it is never finished | NeoForge calls `setItem(slot, stack, insideTransaction)`, which does not run the `setItem` of the cooker. So `cookTimeTotal` stays 0 |
+None. Bugs that are found by a test and not fixed yet are listed here, and their tests are marked with `KnownIssues`.
 
 ## Code coverage
 
@@ -220,9 +204,9 @@ Every `runGameTestServer` run measures the coverage of the mod classes with JaCo
 
 | Loader | Lines | Instructions | Branches |
 |---|---|---|---|
-| Fabric | 94.2% | 94.4% | 77.4% |
-| Forge | 94.2% | 94.4% | 77.9% |
-| NeoForge | 94.1% | 94.4% | 78.0% |
+| Fabric | 94.3% | 94.9% | 79.1% |
+| Forge | 94.3% | 94.9% | 79.5% |
+| NeoForge | 94.2% | 94.8% | 79.6% |
 
 Not measured: the client and integration classes (`client`, `compat`, `jei`, `rei`) and mixins. The rest are mainly
 implicit constructors, the production environment and branches that only exist on the client (`animateTick`, lid sounds).

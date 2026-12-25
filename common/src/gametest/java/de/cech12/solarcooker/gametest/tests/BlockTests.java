@@ -4,8 +4,6 @@ import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.block.SolarCookerBlock;
 import de.cech12.solarcooker.blockentity.SolarCookerBlockEntity;
 import de.cech12.solarcooker.gametest.Cookers;
-import de.cech12.solarcooker.gametest.KnownIssues;
-import de.cech12.solarcooker.gametest.Platforms;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.TestUtils;
 import net.minecraft.core.BlockPos;
@@ -168,8 +166,8 @@ public final class BlockTests {
     public static void dropsExperience(GameTestHelper helper) {
         cookBread(helper);
         helper.destroyBlock(POS);
-        KnownIssues.run(helper, "KI-6: the experience is lost when the cooker is broken", Platforms.ALL, () ->
-                TestUtils.assertEquals(helper, helper.getEntities(EntityTypes.EXPERIENCE_ORB).stream().mapToInt(ExperienceOrb::getValue).sum(), 5, "experience of 5 breads"));
+        TestUtils.assertEquals(helper, helper.getEntities(EntityTypes.EXPERIENCE_ORB).stream().mapToInt(ExperienceOrb::getValue).sum(), 5, "experience of 5 breads");
+        helper.succeed();
     }
 
     /** The collected experience must survive leaving the world (like in vanilla furnaces). */
@@ -180,8 +178,8 @@ public final class BlockTests {
         SolarCookerBlockEntity loaded = Cookers.placeBelowShiningBlock(helper, POS);
         loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
         TestUtils.assertEquals(helper, loaded.getItem(Cookers.OUTPUT).getCount(), 5, "test setup broken: breads after loading");
-        KnownIssues.run(helper, "KI-7: the experience is lost when the world is closed", Platforms.ALL, () ->
-                TestUtils.assertEquals(helper, loaded.getRecipesToAwardAndPopExperience(helper.getLevel(), Vec3.atCenterOf(helper.absolutePos(POS))).size(), 1, "number of used recipes after loading"));
+        TestUtils.assertEquals(helper, loaded.getRecipesToAwardAndPopExperience(helper.getLevel(), Vec3.atCenterOf(helper.absolutePos(POS))).size(), 1, "number of used recipes after loading");
+        helper.succeed();
     }
 
     private static SolarCookerBlockEntity placeNamed(GameTestHelper helper) {
@@ -202,8 +200,8 @@ public final class BlockTests {
     public static void namedCookerDropsWithName(GameTestHelper helper) {
         placeNamed(helper);
         ItemStack drop = drops(helper, helper.getBlockState(POS)).getFirst();
-        KnownIssues.run(helper, "KI-8: a renamed cooker loses its name when it is broken", Platforms.ALL, () ->
-                TestUtils.assertEquals(helper, drop.get(DataComponents.CUSTOM_NAME), Component.literal("Test"), "name of the drop"));
+        TestUtils.assertEquals(helper, drop.get(DataComponents.CUSTOM_NAME), Component.literal("Test"), "name of the drop");
+        helper.succeed();
     }
 
     private static int explosionDrops(GameTestHelper helper, Block block) {
@@ -218,8 +216,7 @@ public final class BlockTests {
     public static void dropsCanBeDestroyedByExplosions(GameTestHelper helper) {
         TestUtils.assertEquals(helper, explosionDrops(helper, Blocks.FURNACE), 0, "test setup broken: drops of an exploded vanilla furnace");
         for (Block block : List.of(Constants.SOLAR_COOKER_BLOCK.get(), Constants.SHINING_DIAMOND_BLOCK_BLOCK.get())) {
-            KnownIssues.check(helper, "KI-9: the blocks always survive explosions as item", Platforms.ALL, () ->
-                    TestUtils.assertEquals(helper, explosionDrops(helper, block), 0, "drops of an exploded " + block));
+            TestUtils.assertEquals(helper, explosionDrops(helper, block), 0, "drops of an exploded " + block);
         }
         helper.succeed();
     }

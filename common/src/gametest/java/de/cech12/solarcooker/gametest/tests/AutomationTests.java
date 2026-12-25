@@ -3,8 +3,6 @@ package de.cech12.solarcooker.gametest.tests;
 import de.cech12.solarcooker.blockentity.SolarCookerBlockEntity;
 import de.cech12.solarcooker.gametest.Cookers;
 import de.cech12.solarcooker.gametest.ItemTransfer;
-import de.cech12.solarcooker.gametest.KnownIssues;
-import de.cech12.solarcooker.gametest.Platforms;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.TestUtils;
 import net.minecraft.core.BlockPos;
@@ -85,8 +83,7 @@ public final class AutomationTests {
             TestUtils.assertEquals(helper, ItemTransfer.INSTANCE.insert(helper.getLevel(), pos, side, new ItemStack(Items.WHEAT)), 1, "inserted items from " + side);
             helper.assertTrue(cooker.getItem(Cookers.INPUT).is(Items.WHEAT), "content after inserting from " + side + ": " + content(cooker));
             int ticks = Cookers.ticksUntilResult(helper, cooker, 100);
-            KnownIssues.check(helper, "KI-13: the first item that a pipe inserts is never finished", Set.of(Platforms.NEOFORGE), () ->
-                    TestUtils.assertEquals(helper, ticks, 40, "cooking ticks of the inserted item"));
+            TestUtils.assertEquals(helper, ticks, 40, "cooking ticks of the inserted item");
             cooker.clearContent();
             cooker.setItem(Cookers.OUTPUT, new ItemStack(Items.BREAD));
             ItemStack extracted = ItemTransfer.INSTANCE.extractOne(helper.getLevel(), pos, side);
@@ -95,52 +92,45 @@ public final class AutomationTests {
         helper.succeed();
     }
 
-    private static final String KI = "KI-10: pipes ignore the sides of the cooker and can extract every slot";
-
     /** Nothing can be inserted or extracted through the lid. */
     public static void pipesRespectTheLid(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(POS);
         SolarCookerBlockEntity cooker = Cookers.place(helper, POS);
-        KnownIssues.check(helper, KI, Set.of(Platforms.NEOFORGE), () -> {
-            int inserted;
-            try {
-                inserted = ItemTransfer.INSTANCE.insert(helper.getLevel(), pos, Direction.UP, new ItemStack(Items.WHEAT));
-            } catch (NullPointerException e) {
-                inserted = 0; // the loader offers no access from this side
-            }
-            TestUtils.assertEquals(helper, inserted, 0, "items inserted through the lid");
-        });
+        int inserted;
+        try {
+            inserted = ItemTransfer.INSTANCE.insert(helper.getLevel(), pos, Direction.UP, new ItemStack(Items.WHEAT));
+        } catch (NullPointerException e) {
+            inserted = 0; // the loader offers no access from this side
+        }
+        TestUtils.assertEquals(helper, inserted, 0, "items inserted through the lid");
         cooker.clearContent();
         cooker.setItem(Cookers.OUTPUT, new ItemStack(Items.BREAD));
-        KnownIssues.check(helper, KI, Set.of(Platforms.NEOFORGE), () -> {
-            ItemStack extracted;
-            try {
-                extracted = ItemTransfer.INSTANCE.extractOne(helper.getLevel(), pos, Direction.UP);
-            } catch (NullPointerException e) {
-                extracted = ItemStack.EMPTY;
-            }
-            helper.assertTrue(extracted.isEmpty(), "extracted " + extracted + " through the lid");
-        });
+        ItemStack extracted;
+        try {
+            extracted = ItemTransfer.INSTANCE.extractOne(helper.getLevel(), pos, Direction.UP);
+        } catch (NullPointerException e) {
+            extracted = ItemStack.EMPTY;
+        }
+        helper.assertTrue(extracted.isEmpty(), "extracted " + extracted + " through the lid");
         helper.succeed();
     }
 
     /** Input and reflectors stay in the cooker. */
     public static void pipesOnlyExtractTheResult(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(POS);
-        KnownIssues.run(helper, KI, Set.of(Platforms.NEOFORGE), () -> {
-            for (Direction side : new Direction[]{Direction.DOWN, Direction.NORTH, Direction.EAST}) {
-                SolarCookerBlockEntity cooker = Cookers.place(helper, POS);
-                cooker.setItem(Cookers.INPUT, new ItemStack(Items.WHEAT));
-                cooker.setItem(Cookers.OUTPUT, new ItemStack(Items.BREAD));
-                cooker.setItem(Cookers.REFLECTOR_RIGHT, Cookers.reflector());
-                List<String> extracted = new ArrayList<>();
-                ItemStack stack;
-                while (!(stack = ItemTransfer.INSTANCE.extractOne(helper.getLevel(), pos, side)).isEmpty()) {
-                    extracted.add(stack.toString());
-                }
-                TestUtils.assertEquals(helper, extracted, List.of(new ItemStack(Items.BREAD).toString()), "items extracted from " + side);
+        for (Direction side : new Direction[]{Direction.DOWN, Direction.NORTH, Direction.EAST}) {
+            SolarCookerBlockEntity cooker = Cookers.place(helper, POS);
+            cooker.setItem(Cookers.INPUT, new ItemStack(Items.WHEAT));
+            cooker.setItem(Cookers.OUTPUT, new ItemStack(Items.BREAD));
+            cooker.setItem(Cookers.REFLECTOR_RIGHT, Cookers.reflector());
+            List<String> extracted = new ArrayList<>();
+            ItemStack stack;
+            while (!(stack = ItemTransfer.INSTANCE.extractOne(helper.getLevel(), pos, side)).isEmpty()) {
+                extracted.add(stack.toString());
             }
-        });
+            TestUtils.assertEquals(helper, extracted, List.of(new ItemStack(Items.BREAD).toString()), "items extracted from " + side);
+        }
+        helper.succeed();
     }
 
 }

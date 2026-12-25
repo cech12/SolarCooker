@@ -3,7 +3,6 @@ package de.cech12.solarcooker.gametest.tests;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import de.cech12.solarcooker.Constants;
-import de.cech12.solarcooker.gametest.KnownIssues;
 import de.cech12.solarcooker.gametest.Platforms;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.platform.Services;
@@ -17,7 +16,6 @@ import net.minecraft.resources.ResourceKey;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Tests that check the test setup itself.
@@ -78,8 +76,8 @@ public final class MetaTests {
                 .filter(entry -> classExists(entry.getValue())).map(Map.Entry::getKey).toList();
         helper.assertValueEqual(running.size(), 1, "number of detected loaders " + running);
         helper.assertValueEqual(Platforms.current(), running.getFirst(), "platform detected by the tests");
-        KnownIssues.run(helper, "KI-1: the NeoForge version reports the platform name Forge", Set.of(Platforms.NEOFORGE), () ->
-                helper.assertValueEqual(Services.PLATFORM.getPlatformName(), running.getFirst(), "platform name"));
+        helper.assertValueEqual(Services.PLATFORM.getPlatformName(), running.getFirst(), "platform name");
+        helper.succeed();
     }
 
     /** The platform helper knows which mods are loaded and that the tests run in a development environment. */

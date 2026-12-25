@@ -22,8 +22,7 @@ public final class Platforms {
     private Platforms() {}
 
     /**
-     * Detects the running loader by its classes. IPlatformHelper#getPlatformName cannot be used here, because it is wrong
-     * on NeoForge (see TESTING.md, KI-1).
+     * Detects the running loader by its classes, independent of the tested IPlatformHelper#getPlatformName.
      *
      * @return name of the running loader
      */

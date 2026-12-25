@@ -33,15 +33,28 @@ public class SolarCookingRecipe extends AbstractCookingRecipe {
         super(commonInfo, bookInfo, ingredient, result, experience, cookingTime);
     }
 
+    /**
+     * Gets the factor between the cooking time of the given recipe and the time that the solar cooker needs without
+     * reflectors. The own recipes contain the time of the solar cooker. The recipes of smokers and blast furnaces contain
+     * the time of a normal furnace, these blocks need half of it.
+     */
+    public static double getCookTimeFactor(@NotNull AbstractCookingRecipe recipe) {
+        if (recipe instanceof SolarCookingRecipe) {
+            return 1D;
+        }
+        boolean isFastRecipe = recipe.getType() == RecipeType.SMOKING || recipe.getType() == RecipeType.BLASTING;
+        return Services.CONFIG.getCookTimeFactor() * (isFastRecipe ? 0.5D : 1D);
+    }
+
     public static SolarCookingRecipe convert(@NotNull AbstractCookingRecipe recipe) {
         ItemStack resultStack = recipe.assemble(new SingleRecipeInput(new ItemStack(recipe.input().items().findFirst().get())));
-        return new SolarCookingRecipe(new CommonInfo(recipe.showNotification()), new CookingBookInfo(recipe.category(), recipe.group()), recipe.input(), ItemStackTemplate.fromNonEmptyStack(resultStack), recipe.experience(), (int) (recipe.cookingTime() * Services.CONFIG.getCookTimeFactor()));
+        return new SolarCookingRecipe(new CommonInfo(recipe.showNotification()), new CookingBookInfo(recipe.category(), recipe.group()), recipe.input(), ItemStackTemplate.fromNonEmptyStack(resultStack), recipe.experience(), (int) (recipe.cookingTime() * getCookTimeFactor(recipe)));
     }
 
     @Override
     @NotNull
     public List<RecipeDisplay> display() {
-        return List.of(new FurnaceRecipeDisplay(this.input().display(), SlotDisplay.Empty.INSTANCE, new SlotDisplay.ItemStackSlotDisplay(this.result()), new SlotDisplay.ItemSlotDisplay(this.furnaceIcon()), (int) (this.cookingTime() * Services.CONFIG.getCookTimeFactor()), this.experience()));
+        return List.of(new FurnaceRecipeDisplay(this.input().display(), SlotDisplay.Empty.INSTANCE, new SlotDisplay.ItemStackSlotDisplay(this.result()), new SlotDisplay.ItemSlotDisplay(this.furnaceIcon()), this.cookingTime(), this.experience()));
     }
 
     @Override
