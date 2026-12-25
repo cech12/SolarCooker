@@ -83,6 +83,19 @@ public interface IConfigHelper {
     String getRecipeBlockedList();
 
     /**
+     * Gets the vanilla recipe type of a config value. The default is used for unknown values.
+     */
+    default RecipeType<? extends AbstractCookingRecipe> getRecipeTypeByName(final String name) {
+        return switch (name) {
+            case "smoking" -> RecipeType.SMOKING;
+            case "smelting" -> RecipeType.SMELTING;
+            case "campfire_cooking" -> RecipeType.CAMPFIRE_COOKING;
+            case "blasting" -> RecipeType.BLASTING;
+            default -> VANILLA_RECIPE_TYPE_DEFAULT;
+        };
+    }
+
+    /**
      * Checks if the given ResourceLocation is allowed taking into account the recipe blocked list.
      * @param id ResourceLocation of recipe
      * @return true, if recipe is allowed, else false
