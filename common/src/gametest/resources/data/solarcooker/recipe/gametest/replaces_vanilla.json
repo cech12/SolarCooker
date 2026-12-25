@@ -1,0 +1,9 @@
+{
+  "type": "solarcooker:solarcooking",
+  "ingredient": "minecraft:cactus",
+  "result": {
+    "id": "minecraft:slime_ball"
+  },
+  "experience": 1.0,
+  "cookingtime": 40
+}

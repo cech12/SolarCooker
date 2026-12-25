@@ -3,6 +3,10 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [this versioning scheme](https://gist.github.com/cech12/69319028e88c50349a6b044000a6607b).
 
+## [Unreleased]
+### Fixed
+- REI integration used a client class on dedicated servers, so the solar cooking recipes could not be loaded there (Fabric/Quilt, NeoForge)
+
 ## [26.1.2-5.1.1.0] - 2026-09-05
 ### Added
 - re-added The One Probe support
