@@ -4,8 +4,6 @@ import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.blockentity.SolarCookerBlockEntity;
 import de.cech12.solarcooker.gametest.Config;
 import de.cech12.solarcooker.gametest.Cookers;
-import de.cech12.solarcooker.gametest.KnownIssues;
-import de.cech12.solarcooker.gametest.Platforms;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.TestUtils;
 import de.cech12.solarcooker.inventory.SolarCookerContainer;
@@ -136,10 +134,9 @@ public final class MenuTests {
         TestUtils.assertEquals(helper, player.getInventory().countItem(Items.DIRT), 7, "dirt in the inventory");
         shiftClick(player, PLAYER_SLOTS + 5, new ItemStack(Items.STICK, 7));
         TestUtils.assertEquals(helper, player.getInventory().countItem(Items.STICK), 7, "sticks in the inventory");
-        KnownIssues.run(helper, KI_SHIFT_CLICK, Platforms.ALL, () -> {
-            TestUtils.assertEquals(helper, hotbarCount(player, new ItemStack(Items.STICK)), 7, "sticks in the hotbar");
-            TestUtils.assertEquals(helper, player.containerMenu.getSlot(Cookers.REFLECTOR_LEFT).getItem().isEmpty(), true, "the dirt is not in the reflector slot");
-        });
+        TestUtils.assertEquals(helper, hotbarCount(player, new ItemStack(Items.STICK)), 7, "sticks in the hotbar");
+        TestUtils.assertEquals(helper, player.containerMenu.getSlot(Cookers.REFLECTOR_LEFT).getItem().isEmpty(), true, "the dirt is not in the reflector slot");
+        helper.succeed();
     }
 
     private static int hotbarCount(ServerPlayer player, ItemStack stack) {
@@ -151,8 +148,6 @@ public final class MenuTests {
         return count;
     }
 
-    private static final String KI_SHIFT_CLICK = "KI-5: shift-click uses wrong slots";
-
     /** Reflectors go into the reflector slots. */
     public static void shiftClickReflector(GameTestHelper helper) {
         SolarCookerBlockEntity cooker = Cookers.placeBelowShiningBlock(helper, TestUtils.CENTER);
@@ -160,8 +155,8 @@ public final class MenuTests {
         shiftClick(player, PLAYER_SLOTS + 27, Cookers.reflector());
         helper.assertTrue(cooker.getItem(Cookers.REFLECTOR_LEFT).is(Constants.REFLECTOR_ITEM.get()), "a reflector of the hotbar is not moved into the reflector slot");
         shiftClick(player, PLAYER_SLOTS, Cookers.reflector());
-        KnownIssues.run(helper, KI_SHIFT_CLICK, Platforms.ALL, () ->
-                helper.assertTrue(cooker.getItem(Cookers.REFLECTOR_RIGHT).is(Constants.REFLECTOR_ITEM.get()), "a reflector of the main inventory is not moved into the reflector slot"));
+        helper.assertTrue(cooker.getItem(Cookers.REFLECTOR_RIGHT).is(Constants.REFLECTOR_ITEM.get()), "a reflector of the main inventory is not moved into the reflector slot");
+        helper.succeed();
     }
 
     /** If only the last hotbar slot is free, the result is moved there. */
@@ -174,8 +169,8 @@ public final class MenuTests {
         }
         player.getInventory().setItem(8, ItemStack.EMPTY);
         player.containerMenu.quickMoveStack(player, Cookers.OUTPUT);
-        KnownIssues.run(helper, KI_SHIFT_CLICK, Platforms.ALL, () ->
-                helper.assertTrue(player.getInventory().getItem(8).is(Items.BREAD), "the last hotbar slot contains " + player.getInventory().getItem(8)));
+        helper.assertTrue(player.getInventory().getItem(8).is(Items.BREAD), "the last hotbar slot contains " + player.getInventory().getItem(8));
+        helper.succeed();
     }
 
     /** Nothing is lost or moved if there is no space. */

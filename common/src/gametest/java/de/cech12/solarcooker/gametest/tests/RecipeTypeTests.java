@@ -4,8 +4,6 @@ import com.mojang.serialization.JsonOps;
 import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.crafting.SolarCookingRecipe;
 import de.cech12.solarcooker.gametest.Config;
-import de.cech12.solarcooker.gametest.KnownIssues;
-import de.cech12.solarcooker.gametest.Platforms;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.TestUtils;
 import io.netty.buffer.Unpooled;
@@ -74,12 +72,12 @@ public final class RecipeTypeTests {
         TestUtils.assertEquals(helper, recipe.recipeBookCategory(), RecipeBookCategories.FURNACE_MISC, "recipe book category");
         var registries = helper.getLevel().registryAccess();
         var ops = RegistryOps.create(JsonOps.INSTANCE, registries);
-        var json = Recipe.DIRECT_CODEC.encodeStart(ops, recipe).getOrThrow();
+        var json = Recipe.CODEC.encodeStart(ops, recipe).getOrThrow();
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
         Recipe.STREAM_CODEC.encode(buffer, recipe);
-        for (Recipe<?> copy : List.of(Recipe.DIRECT_CODEC.parse(ops, json).getOrThrow(), Recipe.STREAM_CODEC.decode(buffer))) {
+        for (Recipe<?> copy : List.of(Recipe.CODEC.parse(ops, json).getOrThrow(), Recipe.STREAM_CODEC.decode(buffer))) {
             TestUtils.assertEquals(helper, copy.getClass(), SolarCookingRecipe.class, "class of the loaded recipe");
-            TestUtils.assertEquals(helper, Recipe.DIRECT_CODEC.encodeStart(ops, copy).getOrThrow(), json, "json of the loaded recipe");
+            TestUtils.assertEquals(helper, Recipe.CODEC.encodeStart(ops, copy).getOrThrow(), json, "json of the loaded recipe");
         }
         helper.succeed();
     }
@@ -92,8 +90,8 @@ public final class RecipeTypeTests {
         TestUtils.assertEquals(helper, display.craftingStation(), new SlotDisplay.ItemSlotDisplay(Constants.SOLAR_COOKER_ITEM.get()), "shown crafting station");
         TestUtils.assertEquals(helper, display.fuel(), SlotDisplay.Empty.INSTANCE, "shown fuel");
         TestUtils.assertEquals(helper, display.experience(), 0.3F, "shown experience");
-        KnownIssues.run(helper, "KI-11: the recipe display multiplies the time of special recipes with the cook time factor", Platforms.ALL, () ->
-                TestUtils.assertEquals(helper, display.duration(), 3000, "shown cooking time of the shining block"));
+        TestUtils.assertEquals(helper, display.duration(), 3000, "shown cooking time of the shining block");
+        helper.succeed();
     }
 
 }

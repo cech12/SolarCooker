@@ -6,8 +6,6 @@ import de.cech12.solarcooker.block.SolarCookerBlock;
 import de.cech12.solarcooker.blockentity.SolarCookerBlockEntity;
 import de.cech12.solarcooker.gametest.Config;
 import de.cech12.solarcooker.gametest.Cookers;
-import de.cech12.solarcooker.gametest.KnownIssues;
-import de.cech12.solarcooker.gametest.Platforms;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.TestUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -114,7 +112,7 @@ public final class CookingTests {
         cooker.setItem(Cookers.REFLECTOR_LEFT, Cookers.reflector());
         Cookers.tick(helper, cooker, 300);
         SolarCookerBlockEntity loaded = saveAndLoad(helper, cooker);
-        TestUtils.assertEquals(helper, Cookers.ticksUntilResult(helper, loaded, 1000), 500, "remaining ticks after loading");
+        TestUtils.assertEquals(helper, Cookers.ticksUntilResult(helper, loaded, 1000), 300, "remaining ticks after loading");
         helper.assertTrue(loaded.hasLeftReflector(), "the reflector is lost");
         // the client gets the same data
         TestUtils.assertEquals(helper, loaded.getUpdateTag(helper.getLevel().registryAccess()), loaded.saveWithoutMetadata(helper.getLevel().registryAccess()), "data for the client");
@@ -132,8 +130,8 @@ public final class CookingTests {
     }
 
     public static void cookTimeFactorZero(GameTestHelper helper) {
-        KnownIssues.run(helper, "KI-2: nothing is cooked with cook time factor 0", Platforms.ALL, () ->
-                Config.with("COOK_TIME_FACTOR", 0, () -> helper.assertTrue(Cookers.cookingTicks(helper, Items.COBBLESTONE) > 0, "nothing was cooked")));
+        Config.with("COOK_TIME_FACTOR", 0, () -> helper.assertTrue(Cookers.cookingTicks(helper, Items.COBBLESTONE) > 0, "nothing was cooked"));
+        helper.succeed();
     }
 
     public static void cookTimeFactorReducedWhileCooking(GameTestHelper helper) {
@@ -174,8 +172,8 @@ public final class CookingTests {
     }
 
     public static void reflectorFactorZero(GameTestHelper helper) {
-        KnownIssues.run(helper, "KI-2: nothing is cooked with reflector time factor 0", Platforms.ALL, () ->
-                Config.with("MAX_REFLECTOR_TIME_FACTOR", 0, () -> helper.assertTrue(ticksWithReflectors(helper, Items.COBBLESTONE, 2) > 0, "nothing was cooked")));
+        Config.with("MAX_REFLECTOR_TIME_FACTOR", 0, () -> helper.assertTrue(ticksWithReflectors(helper, Items.COBBLESTONE, 2) > 0, "nothing was cooked"));
+        helper.succeed();
     }
 
     /** Data packs can add other reflectors with the tag solarcooker:solar_cooker_reflector. */
@@ -209,8 +207,7 @@ public final class CookingTests {
     public static void timeOfFastVanillaRecipes(GameTestHelper helper) {
         Map.of("smoking", Items.COD, "blasting", Items.RAW_IRON).forEach((type, input) ->
                 Config.with("VANILLA_RECIPE_TYPE", type, () ->
-                        KnownIssues.check(helper, "KI-3: smoking and blasting recipes need twice the documented time", Platforms.ALL, () ->
-                                TestUtils.assertEquals(helper, Cookers.cookingTicks(helper, input), 400, "cooking ticks with " + type + " recipes"))));
+                        TestUtils.assertEquals(helper, Cookers.cookingTicks(helper, input), 400, "cooking ticks with " + type + " recipes")));
         helper.succeed();
     }
 
@@ -237,11 +234,15 @@ public final class CookingTests {
         helper.succeed();
     }
 
-    /** A typo in the blocked list must not crash the game. */
+    /** A typo in the blocked list must not crash the game, and the other recipes of the list are still blocked. */
     public static void invalidBlockedRecipe(GameTestHelper helper) {
-        KnownIssues.run(helper, "KI-4: an invalid id in the recipe blocked list crashes the game", Platforms.ALL, () ->
-                Config.with("RECIPE_BLOCKED_LIST", "Baked Potato", () ->
-                        TestUtils.noException(helper, "cooking with an invalid id in the blocked list", () -> Cookers.cookingTicks(helper, Items.COBBLESTONE))));
+        int ticks = Cookers.cookingTicks(helper, Items.COBBLESTONE);
+        helper.assertTrue(ticks > 0, "test setup broken: cobblestone is not cooked");
+        Config.with("RECIPE_BLOCKED_LIST", "Baked Potato", () -> TestUtils.noException(helper, "cooking with an invalid id in the blocked list", () ->
+                TestUtils.assertEquals(helper, Cookers.cookingTicks(helper, Items.COBBLESTONE), ticks, "ticks with an invalid id in the blocked list")));
+        Config.with("RECIPE_BLOCKED_LIST", "Baked Potato,minecraft:stone", () -> TestUtils.noException(helper, "cooking with an invalid id in the blocked list", () ->
+                TestUtils.assertEquals(helper, Cookers.cookingTicks(helper, Items.COBBLESTONE), -1, "ticks of a blocked recipe after an invalid id")));
+        helper.succeed();
     }
 
     /** Recipes of the type solarcooker:solarcooking: own time without cook time factor, priority over vanilla recipes. */

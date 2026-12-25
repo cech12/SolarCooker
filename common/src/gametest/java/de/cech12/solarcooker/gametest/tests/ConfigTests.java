@@ -3,8 +3,6 @@ package de.cech12.solarcooker.gametest.tests;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.Config;
 import de.cech12.solarcooker.gametest.GameTestPlatform;
-import de.cech12.solarcooker.gametest.KnownIssues;
-import de.cech12.solarcooker.gametest.Platforms;
 import de.cech12.solarcooker.gametest.Resources;
 import de.cech12.solarcooker.gametest.TestUtils;
 import de.cech12.solarcooker.platform.Services;
@@ -13,7 +11,6 @@ import net.minecraft.world.item.crafting.RecipeType;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.DoubleSupplier;
 
 /**
@@ -79,9 +76,9 @@ public final class ConfigTests {
 
     /** Also the recipe type must have a default while no config is loaded. */
     public static void recipeTypeWhileNotLoaded(GameTestHelper helper) {
-        KnownIssues.run(helper, "KI-12: reading the vanilla recipe type crashes while the config is not loaded", Set.of(Platforms.FORGE, Platforms.NEOFORGE), () ->
-                GameTestPlatform.INSTANCE.whileConfigIsNotLoaded(() -> TestUtils.noException(helper, "reading the recipe type", () ->
-                        TestUtils.assertEquals(helper, Services.CONFIG.getRecipeType(), RecipeType.SMELTING, "recipe type without loaded config"))));
+        GameTestPlatform.INSTANCE.whileConfigIsNotLoaded(() -> TestUtils.noException(helper, "reading the recipe type", () ->
+                TestUtils.assertEquals(helper, Services.CONFIG.getRecipeType(), RecipeType.SMELTING, "recipe type without loaded config")));
+        helper.succeed();
     }
 
     private static double valueOf(String option, Object value) {
