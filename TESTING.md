@@ -169,7 +169,7 @@ are affected by a known issue (see below).
 | Renamed cookers | `block/named_cooker`, `block/named_cooker_drops_with_name` |
 | Comparator signal, container methods | `block/comparator_signal`, `block/clear_content` |
 | Hoppers insert from the sides, extract the result below, nothing through the lid | `automation/hoppers_run_the_cooker`, `automation/hopper_above_does_not_insert` |
-| Pipes of other mods | `automation/pipes_can_run_the_cooker`, `automation/pipes_respect_the_lid`, `automation/pipes_only_extract_the_result` |
+| Pipes of other mods | `automation/pipes_can_run_the_cooker`, `automation/pipes_replace_the_input`, `automation/pipes_respect_the_lid`, `automation/pipes_only_extract_the_result` |
 
 ### Items, config and resources
 

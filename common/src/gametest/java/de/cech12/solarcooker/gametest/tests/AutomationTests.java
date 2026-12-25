@@ -31,6 +31,7 @@ public final class AutomationTests {
         tests.add("automation/hoppers_run_the_cooker", AutomationTests::hoppersRunTheCooker);
         tests.add("automation/hopper_above_does_not_insert", AutomationTests::hopperAboveDoesNotInsert);
         tests.add("automation/pipes_can_run_the_cooker", AutomationTests::pipesCanRunTheCooker);
+        tests.add("automation/pipes_replace_the_input", AutomationTests::pipesReplaceTheInput);
         tests.add("automation/pipes_respect_the_lid", AutomationTests::pipesRespectTheLid);
         tests.add("automation/pipes_only_extract_the_result", AutomationTests::pipesOnlyExtractTheResult);
     }
@@ -89,6 +90,27 @@ public final class AutomationTests {
             ItemStack extracted = ItemTransfer.INSTANCE.extractOne(helper.getLevel(), pos, side);
             helper.assertTrue(extracted.is(Items.BREAD) && cooker.isEmpty(), "extracted " + extracted + " from " + side);
         }
+        helper.succeed();
+    }
+
+    /** Pipes without a side can replace the input. The new item must not profit from the progress of the old one. */
+    public static void pipesReplaceTheInput(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(POS);
+        SolarCookerBlockEntity cooker = Cookers.placeBelowShiningBlock(helper, POS);
+        cooker.setItem(Cookers.INPUT, new ItemStack(Items.COBBLESTONE));
+        Cookers.tick(helper, cooker, 30);
+        TestUtils.assertEquals(helper, cooker.getCookTime(), 30, "cook time of the first item");
+        ItemStack extracted = ItemTransfer.INSTANCE.extractOne(helper.getLevel(), pos, null);
+        helper.assertTrue(extracted.is(Items.COBBLESTONE), "extracted " + extracted);
+        TestUtils.assertEquals(helper, ItemTransfer.INSTANCE.insert(helper.getLevel(), pos, null, new ItemStack(Items.WHEAT)), 1, "inserted items");
+        TestUtils.assertEquals(helper, Cookers.ticksUntilResult(helper, cooker, 100), 40, "cooking ticks of the new item");
+        // an empty cooker is not cooking anymore
+        cooker.clearContent();
+        cooker.setItem(Cookers.INPUT, new ItemStack(Items.COBBLESTONE));
+        Cookers.tick(helper, cooker, 30);
+        ItemTransfer.INSTANCE.extractOne(helper.getLevel(), pos, null);
+        Cookers.tick(helper, cooker, 1);
+        helper.assertTrue(cooker.isEmpty() && !Cookers.isCooking(helper, cooker) && cooker.getCookTime() == 0, "the empty cooker is still cooking: " + cooker.getCookTime());
         helper.succeed();
     }
 

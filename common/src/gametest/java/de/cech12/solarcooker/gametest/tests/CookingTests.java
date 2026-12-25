@@ -234,10 +234,14 @@ public final class CookingTests {
         helper.succeed();
     }
 
-    /** A typo in the blocked list must not crash the game. */
+    /** A typo in the blocked list must not crash the game, and the other recipes of the list are still blocked. */
     public static void invalidBlockedRecipe(GameTestHelper helper) {
-        Config.with("RECIPE_BLOCKED_LIST", "Baked Potato", () ->
-                TestUtils.noException(helper, "cooking with an invalid id in the blocked list", () -> Cookers.cookingTicks(helper, Items.COBBLESTONE)));
+        int ticks = Cookers.cookingTicks(helper, Items.COBBLESTONE);
+        helper.assertTrue(ticks > 0, "test setup broken: cobblestone is not cooked");
+        Config.with("RECIPE_BLOCKED_LIST", "Baked Potato", () -> TestUtils.noException(helper, "cooking with an invalid id in the blocked list", () ->
+                TestUtils.assertEquals(helper, Cookers.cookingTicks(helper, Items.COBBLESTONE), ticks, "ticks with an invalid id in the blocked list")));
+        Config.with("RECIPE_BLOCKED_LIST", "Baked Potato,minecraft:stone", () -> TestUtils.noException(helper, "cooking with an invalid id in the blocked list", () ->
+                TestUtils.assertEquals(helper, Cookers.cookingTicks(helper, Items.COBBLESTONE), -1, "ticks of a blocked recipe after an invalid id")));
         helper.succeed();
     }
 

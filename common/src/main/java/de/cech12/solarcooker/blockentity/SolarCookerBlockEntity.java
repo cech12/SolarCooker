@@ -260,6 +260,9 @@ public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements 
     public static void tick(Level level, BlockPos pos, BlockState state, SolarCookerBlockEntity entity) {
         if (level != null) {
             boolean dirty = false;
+            if (entity.previousInput != null && entity.previousInput != entity.items.get(INPUT).getItem()) {
+                entity.cookTime = 0; //pipes on NeoForge can replace the input without calling setItem
+            }
             entity.updateReflectorStates();
             boolean isSunlit = entity.isSunlit();
             if (isSunlit && !entity.items.get(INPUT).isEmpty()) {

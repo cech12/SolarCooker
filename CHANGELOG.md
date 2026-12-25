@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 
 ## [Unreleased]
 ### Changed
-- Architectury API 22.1.7 or newer is required if it is installed (needed by REI), older versions crash with NeoForge 26.3 (NeoForge)
+- Architectury API 22.0.4 or newer is required if it is installed (needed by REI), older versions crash with NeoForge 26.3 (NeoForge)
 
 ### Fixed
 - REI integration used a client class on dedicated servers, so the solar cooking recipes could not be loaded there (Fabric/Quilt, NeoForge)
@@ -18,7 +18,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 - pipes of other mods could use the lid side and extract the input and the reflectors (NeoForge) #63
 - the recipe display of special recipes contained a wrong time #64
 - the vanilla recipe type could not be read while the config was not loaded (Forge, NeoForge) #65
-- items inserted by pipes of other mods were never finished (NeoForge) #66
+- the first item that was inserted into a cooker by pipes of other mods was never finished, and an item that replaced another one took over its progress (NeoForge) #66
 
 ## [26.3-5.3.1.0] - 2026-10-22
 ### Changed

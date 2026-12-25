@@ -179,6 +179,7 @@ public final class BlockTests {
         loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
         TestUtils.assertEquals(helper, loaded.getItem(Cookers.OUTPUT).getCount(), 5, "test setup broken: breads after loading");
         TestUtils.assertEquals(helper, loaded.getRecipesToAwardAndPopExperience(helper.getLevel(), Vec3.atCenterOf(helper.absolutePos(POS))).size(), 1, "number of used recipes after loading");
+        helper.assertTrue(String.valueOf(saved.get("RecipesUsed")).endsWith(":5}"), "saved recipes: " + saved.get("RecipesUsed"));
         helper.succeed();
     }
 
