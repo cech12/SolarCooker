@@ -1,9 +1,11 @@
 package de.cech12.solarcooker.blockentity;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.Codec;
 import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.ModTags;
 import de.cech12.solarcooker.block.SolarCookerBlock;
+import de.cech12.solarcooker.crafting.SolarCookingRecipe;
 import de.cech12.solarcooker.inventory.SolarCookerContainer;
 import de.cech12.solarcooker.platform.Services;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -17,6 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -56,6 +59,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeCraftingHolder, StackedContentsCompatible, LidBlockEntity {
 
@@ -71,6 +75,8 @@ public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements 
     private static final int[] SLOTS = new int[]{INPUT, OUTPUT};
     private static final int[] SLOTS_UP = new int[]{};
     private static final int[] SLOTS_REFLECTORS = new int[]{REFLECTOR_LEFT, REFLECTOR_RIGHT};
+
+    private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> USED_RECIPES_CODEC = Codec.unboundedMap(Recipe.KEY_CODEC, Codec.INT);
 
     protected NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
     protected Item previousInput = null;
@@ -218,6 +224,8 @@ public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements 
         ContainerHelper.loadAllItems(valueInput, this.items);
         this.cookTime = valueInput.getIntOr("CookTime", 0);
         this.cookTimeTotal = valueInput.getIntOr("CookTimeTotal", 200);
+        this.usedRecipes.clear();
+        this.usedRecipes.putAll(valueInput.read("RecipesUsed", USED_RECIPES_CODEC).orElse(Map.of()));
         updateShouldLidBeOpen(this.openersCounter.getOpenerCount());
     }
 
@@ -227,6 +235,15 @@ public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements 
         valueOutput.putInt("CookTime", this.cookTime);
         valueOutput.putInt("CookTimeTotal", this.cookTimeTotal);
         ContainerHelper.saveAllItems(valueOutput, this.items);
+        valueOutput.store("RecipesUsed", USED_RECIPES_CODEC, this.usedRecipes);
+    }
+
+    @Override
+    public void preRemoveSideEffects(@NotNull BlockPos pos, @NotNull BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (this.level instanceof ServerLevel serverLevel) {
+            this.getRecipesToAwardAndPopExperience(serverLevel, Vec3.atCenterOf(pos));
+        }
     }
 
     @Override
@@ -244,13 +261,20 @@ public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements 
     public static void tick(Level level, BlockPos pos, BlockState state, SolarCookerBlockEntity entity) {
         if (level != null) {
             boolean dirty = false;
+            if (entity.previousInput != null && entity.previousInput != entity.items.get(INPUT).getItem()) {
+                entity.cookTime = 0; //pipes on NeoForge can replace the input without calling setItem
+            }
             entity.updateReflectorStates();
             boolean isSunlit = entity.isSunlit();
             if (isSunlit && !entity.items.get(INPUT).isEmpty()) {
                 RecipeHolder<? extends AbstractCookingRecipe> recipe = entity.getRecipe();
                 if (entity.canSmelt(level.registryAccess(), recipe)) {
+                    if (entity.cookTime == 0) {
+                        //items inserted by pipes on NeoForge do not call setItem
+                        entity.cookTimeTotal = entity.getRecipeCookTime();
+                    }
                     entity.cookTime++;
-                    if (entity.cookTime == entity.cookTimeTotal) {
+                    if (entity.cookTime >= entity.cookTimeTotal) {
                         entity.cookTime = 0;
                         entity.cookTimeTotal = entity.getRecipeCookTime();
                         if (!level.isClientSide()) {
@@ -402,10 +426,7 @@ public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements 
         }
         int reflectorCount = this.getReflectorCount();
         double reflectorFactor = (reflectorCount > 0) ? 1D - ((1D - Services.CONFIG.getMaxReflectorTimeFactor()) / (double) SLOTS_REFLECTORS.length) * (double) reflectorCount : 1D;
-        if (this.specificRecipeType.getClass().isInstance(rec.value().getType())) {
-            return (int) (rec.value().cookingTime() * reflectorFactor);
-        }
-        return (int) (rec.value().cookingTime() * (Services.CONFIG.getCookTimeFactor() * reflectorFactor));
+        return (int) (rec.value().cookingTime() * (SolarCookingRecipe.getCookTimeFactor(rec.value()) * reflectorFactor));
     }
 
     @SuppressWarnings("unchecked")

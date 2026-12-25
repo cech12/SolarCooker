@@ -3,7 +3,6 @@ package de.cech12.solarcooker.rei;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cech12.solarcooker.crafting.SolarCookingRecipe;
-import de.cech12.solarcooker.platform.Services;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
 import me.shedaniel.rei.api.common.display.DisplaySerializer;
@@ -34,7 +33,7 @@ public class SolarCookingReiDisplay extends BasicDisplay {
                 List.of(EntryIngredients.of(recipe.value().assemble(new SingleRecipeInput(new ItemStack(recipe.value().input().items().findFirst().get().value())), null))),
                 Optional.of(recipe.id().identifier()),
                 (recipe.value()).experience(),
-                recipe.value() instanceof SolarCookingRecipe ? recipe.value().cookingTime() : (recipe.value().cookingTime() * Services.CONFIG.getCookTimeFactor()));
+                recipe.value().cookingTime() * SolarCookingRecipe.getCookTimeFactor(recipe.value()));
     }
 
     public SolarCookingReiDisplay(List<EntryIngredient> input, List<EntryIngredient> output, Optional<Identifier> id, CompoundTag tag) {

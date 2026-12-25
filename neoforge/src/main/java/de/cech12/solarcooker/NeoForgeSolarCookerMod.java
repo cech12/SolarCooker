@@ -20,7 +20,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 @Mod(Constants.MOD_ID)
 @EventBusSubscriber(modid= Constants.MOD_ID)
@@ -53,7 +53,7 @@ public class NeoForgeSolarCookerMod {
 
     @SubscribeEvent
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Item.BLOCK, Constants.SOLAR_COOKER_ENTITY_TYPE.get(), (blockEntity, side) -> VanillaContainerWrapper.of(blockEntity));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, Constants.SOLAR_COOKER_ENTITY_TYPE.get(), WorldlyContainerWrapper::new);
     }
 
     @SubscribeEvent

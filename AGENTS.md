@@ -22,7 +22,7 @@ The complete feature catalog, the matching tests and the known issues are in [TE
 - `scripts/` - harmless log lines of the server start test (`server-starttest.allowlist`). The script is shared and
   lives in cech12/MinecraftModActions; it reads the dependencies from the mod metadata and tests with the build and
   the minimum versions (weekly also with the newest versions, `server-starttest-newest.yml`; scheduled runs only
-  happen on the default branch `26.x`, on older version branches start it manually).
+  happen on the default branch `26.x`, on this branch start it manually).
 - Integrations: Cloth Config (required) and ModMenu (optional) on Fabric only, JEI and REI on Fabric and NeoForge, The One Probe on NeoForge.
 
 ## Build and test
@@ -43,7 +43,7 @@ and game tests in one job, then the server start test, for every loader on every
 - All versions live in `gradle.properties`. Every new field must also be added to the `expandProps` map in
   `buildSrc/src/main/groovy/multiloader-common.gradle`.
 - One branch per Minecraft version, the default branch is `26.x`.
-- `CHANGELOG.md` follows Keep a Changelog, version scheme `<MC version>-<mod version>` (e.g. `26.3-5.3.1.0`).
+- `CHANGELOG.md` follows Keep a Changelog, version scheme `<MC version>-<mod version>` (e.g. `1.21.11-4.10.1.0`).
   Bugfix entries look like "... (thanks to X for the report) #N".
 - Every new feature or bugfix gets a game test (bugfixes as regression test that names the issue), and the feature
   table in `TESTING.md` is updated. Check that the new test fails when the feature is broken.
@@ -52,8 +52,8 @@ and game tests in one job, then the server start test, for every loader on every
 ## Do not
 
 - Push directly to version branches (`26.x`, `1.21.1`, ...) or `main`. Use a feature branch and a pull request.
-- Create tags or releases, touch the publish jobs of the CI or any secrets. Change `mod_version` only in a bugfix pull
-  request, together with its CHANGELOG entry (4th digit for bugfixes); the maintainer tags and releases.
+- Create tags or releases, touch the publish jobs of the CI or any secrets. Do not change
+  `mod_version`: changes get a CHANGELOG entry under `## [Unreleased]`, the maintainer sets the version with the release.
 - Change mod behavior in a test-only PR. If a test reveals a bug that is not fixed in the same pull request, mark it
   with `KnownIssues` and open an issue.
 
@@ -61,8 +61,8 @@ and game tests in one job, then the server start test, for every loader on every
 
 - The server ticks with `SolarCookerBlockEntity#tick`, the client with `lidAnimateTick`. The lid logic runs on the server
   and is sent as block event.
-- `cookTimeTotal` is only calculated when the input changes and after a finished item. Changed config values and added
-  or removed reflectors count from the next item on.
+- `cookTimeTotal` is only calculated when the input changes and when an item starts to cook. Changed config values and
+  added or removed reflectors do not change the time of an item that already cooks.
 - The menu slots are: input 0, output 1, reflectors 2 and 3, main inventory 4 - 30, hotbar 31 - 39.
-- `getPlatformName()` is wrong on NeoForge (KI-1), so the tests detect the loader by its classes (`Platforms`).
+- The tests detect the loader by its classes (`Platforms`), independent of the tested `getPlatformName()`.
 - `blockstates/reflector.json` is a leftover without block, its models do not exist.

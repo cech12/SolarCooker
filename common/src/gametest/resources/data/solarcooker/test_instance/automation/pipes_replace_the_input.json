@@ -1,6 +1,6 @@
 {
   "type": "minecraft:function",
-  "function": "solarcooker:item/shining_block_in_sulfur_cubes",
+  "function": "solarcooker:automation/pipes_replace_the_input",
   "environment": "solarcooker:default",
   "structure": "solarcooker:platform",
   "max_ticks": 100

@@ -4,6 +4,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 
+import java.util.function.Supplier;
+
 /**
  * Common configuration helper service interface.
  */
@@ -83,6 +85,31 @@ public interface IConfigHelper {
     String getRecipeBlockedList();
 
     /**
+     * Gets the vanilla recipe type of a config option of Forge and NeoForge. The default is used while the config is not
+     * loaded.
+     */
+    default RecipeType<? extends AbstractCookingRecipe> getRecipeTypeByOption(final Supplier<String> option) {
+        try {
+            return this.getRecipeTypeByName(option.get());
+        } catch (IllegalStateException ex) {
+            return VANILLA_RECIPE_TYPE_DEFAULT;
+        }
+    }
+
+    /**
+     * Gets the vanilla recipe type of a config value. The default is used for unknown values.
+     */
+    default RecipeType<? extends AbstractCookingRecipe> getRecipeTypeByName(final String name) {
+        return switch (name) {
+            case "smoking" -> RecipeType.SMOKING;
+            case "smelting" -> RecipeType.SMELTING;
+            case "campfire_cooking" -> RecipeType.CAMPFIRE_COOKING;
+            case "blasting" -> RecipeType.BLASTING;
+            default -> VANILLA_RECIPE_TYPE_DEFAULT;
+        };
+    }
+
+    /**
      * Checks if the given ResourceLocation is allowed taking into account the recipe blocked list.
      * @param id ResourceLocation of recipe
      * @return true, if recipe is allowed, else false
@@ -90,14 +117,10 @@ public interface IConfigHelper {
     default boolean isRecipeAllowed(final Identifier id) {
         String configValue = getRecipeBlockedList().trim();
         if (!configValue.isEmpty()) {
-            String[] ids = configValue.split(",");
-            if (ids.length < 1) {
-                return !(Identifier.parse(configValue).equals(id));
-            } else {
-                for (String recipeId : ids) {
-                    if (Identifier.parse(recipeId.trim()).equals(id)) {
-                        return false;
-                    }
+            for (String recipeId : configValue.split(",")) {
+                //tryParse returns null for invalid ids, which are ignored
+                if (id.equals(Identifier.tryParse(recipeId.trim()))) {
+                    return false;
                 }
             }
         }
