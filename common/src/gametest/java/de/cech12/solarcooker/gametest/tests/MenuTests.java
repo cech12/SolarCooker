@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The menu of the cooker: slots, shift-click, progress, experience and the lid.
@@ -48,6 +49,7 @@ public final class MenuTests {
         tests.add("menu/result_gives_experience_and_unlocks_the_recipe", MenuTests::resultGivesExperienceAndUnlocksTheRecipe);
         tests.add("menu/lid_opens", MenuTests::lidOpens);
         tests.add("menu/lid_closes_if_the_player_disappears", MenuTests::lidClosesIfThePlayerDisappears);
+        tests.add("menu/lid_closes_for_another_menu", MenuTests::lidClosesForAnotherMenu);
         tests.add("menu/lid_opens_while_cooking", MenuTests::lidOpensWhileCooking);
     }
 
@@ -293,6 +295,26 @@ public final class MenuTests {
             player.containerMenu = player.inventoryMenu;
             helper.runAfterDelay(10, () -> {
                 TestUtils.assertEquals(helper, openness(helper, cooker), 0F, "lid after the player disappeared");
+                helper.succeed();
+            });
+        });
+    }
+
+    /** The regular check counts players in the level who use this cooker, but not players nearby with another menu. */
+    public static void lidClosesForAnotherMenu(GameTestHelper helper) {
+        SolarCookerBlockEntity cooker = Cookers.placeBelowShiningBlock(helper, TestUtils.CENTER);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(TestUtils.CENTER.north()));
+        player.snapTo(pos.x, pos.y, pos.z, 0, 0);
+        helper.useBlock(TestUtils.CENTER, player);
+        helper.assertTrue(player.containerMenu instanceof SolarCookerContainer, "opened menu: " + player.containerMenu);
+        // longer than the interval of the check (5 ticks)
+        helper.runAfterDelay(12, () -> {
+            TestUtils.assertEquals(helper, openness(helper, cooker), 1F, "lid while the player uses the cooker");
+            player.containerMenu = player.inventoryMenu;
+            helper.runAfterDelay(12, () -> {
+                helper.getLevel().getServer().getPlayerList().remove(player);
+                TestUtils.assertEquals(helper, openness(helper, cooker), 0F, "lid while the player uses another menu");
                 helper.succeed();
             });
         });

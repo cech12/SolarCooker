@@ -156,7 +156,7 @@ are affected by a known issue (see below).
 | Menu, slots, data for the arrow | `menu/opens`, `menu/slots`, `menu/shows_the_progress`, `menu/closes_when_the_player_is_away` |
 | Shift-click | `menu/shift_click_input`, `menu/shift_click_output`, `menu/shift_click_with_full_inventory`, `menu/shift_click_between_inventory_and_hotbar` (KI-5), `menu/shift_click_reflector` (KI-5), `menu/shift_click_uses_the_whole_hotbar` (KI-5) |
 | Experience and unlocked recipes when taking the result | `menu/result_gives_experience_and_unlocks_the_recipe` |
-| The lid is open while a player uses the cooker or something is cooking | `menu/lid_opens`, `menu/lid_closes_if_the_player_disappears`, `menu/lid_opens_while_cooking` |
+| The lid is open while a player uses the cooker or something is cooking | `menu/lid_opens`, `menu/lid_closes_if_the_player_disappears`, `menu/lid_closes_for_another_menu`, `menu/lid_opens_while_cooking` |
 
 ### Blocks
 
@@ -220,9 +220,9 @@ Every `runGameTestServer` run measures the coverage of the mod classes with JaCo
 
 | Loader | Lines | Instructions | Branches |
 |---|---|---|---|
-| Fabric | 93.5% | 93.8% | 76.5% |
-| Forge | 93.5% | 93.8% | 77.1% |
-| NeoForge | 93.4% | 93.8% | 77.1% |
+| Fabric | 94.2% | 94.4% | 77.4% |
+| Forge | 94.2% | 94.4% | 77.9% |
+| NeoForge | 94.1% | 94.4% | 78.0% |
 
 Not measured: the client and integration classes (`client`, `compat`, `jei`, `rei`) and mixins. The rest are mainly
 implicit constructors, the production environment and branches that only exist on the client (`animateTick`, lid sounds).
