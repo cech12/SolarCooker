@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "solarcooker:cooking/progress_is_saved",
+  "environment": "solarcooker:default",
+  "structure": "solarcooker:platform",
+  "max_ticks": 100
+}
