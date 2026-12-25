@@ -1,0 +1,9 @@
+{
+  "type": "solarcooker:solarcooking",
+  "ingredient": "minecraft:wheat",
+  "result": {
+    "id": "minecraft:bread"
+  },
+  "experience": 1.0,
+  "cookingtime": 40
+}
