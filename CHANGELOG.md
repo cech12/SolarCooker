@@ -3,6 +3,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [this versioning scheme](https://gist.github.com/cech12/69319028e88c50349a6b044000a6607b).
 
+## [Unreleased]
+### Changed
+- Architectury API 22.1.7 or newer is required if it is installed (needed by REI), older versions crash with NeoForge 26.3 (NeoForge)
+
+### Fixed
+- REI integration used a client class on dedicated servers, so the solar cooking recipes could not be loaded there (Fabric/Quilt, NeoForge)
+
 ## [26.3-5.3.1.0] - 2026-10-22
 ### Changed
 - updated to NeoForge 26.3.0.83
