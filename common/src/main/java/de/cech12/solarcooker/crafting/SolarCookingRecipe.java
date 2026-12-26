@@ -28,14 +28,25 @@ public class SolarCookingRecipe extends AbstractCookingRecipe {
         super(p_i50031_2_, category, p_i50031_3_, p_i50031_4_, p_i50031_5_, p_i50031_6_);
     }
 
+    /**
+     * Gets the factor between the cooking time of the given recipe and the time that the solar cooker needs without
+     * reflectors. The own recipes contain the time of the solar cooker.
+     */
+    public static double getCookTimeFactor(@NotNull AbstractCookingRecipe recipe) {
+        if (recipe instanceof SolarCookingRecipe) {
+            return 1D;
+        }
+        return Services.CONFIG.getCookTimeFactor();
+    }
+
     public static SolarCookingRecipe convert(@NotNull AbstractCookingRecipe recipe, RegistryAccess registryAccess) {
-        return new SolarCookingRecipe(recipe.group(), recipe.category(), recipe.input(), recipe.assemble(new SingleRecipeInput(new ItemStack(recipe.input().items().findFirst().get())), registryAccess), recipe.experience(), (int) (recipe.cookingTime() * Services.CONFIG.getCookTimeFactor()));
+        return new SolarCookingRecipe(recipe.group(), recipe.category(), recipe.input(), recipe.assemble(new SingleRecipeInput(new ItemStack(recipe.input().items().findFirst().get())), registryAccess), recipe.experience(), (int) (recipe.cookingTime() * getCookTimeFactor(recipe)));
     }
 
     @Override
     @NotNull
     public List<RecipeDisplay> display() {
-        return List.of(new FurnaceRecipeDisplay(this.input().display(), SlotDisplay.Empty.INSTANCE, new SlotDisplay.ItemStackSlotDisplay(this.result()), new SlotDisplay.ItemSlotDisplay(this.furnaceIcon()), (int) (this.cookingTime() * Services.CONFIG.getCookTimeFactor()), this.experience()));
+        return List.of(new FurnaceRecipeDisplay(this.input().display(), SlotDisplay.Empty.INSTANCE, new SlotDisplay.ItemStackSlotDisplay(this.result()), new SlotDisplay.ItemSlotDisplay(this.furnaceIcon()), this.cookingTime(), this.experience()));
     }
 
     @Override
