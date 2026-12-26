@@ -49,7 +49,7 @@ public class SolarCookerBlockEntityRenderer implements BlockEntityRenderer<Solar
         this.sprites = context.sprites();
         this.itemModelResolver = context.itemModelResolver();
         this.model = new SolarCookerModel(context.bakeLayer(SolarCookerBlockEntityRenderer.MODEL_LAYER_LOCATION));
-        //not static, because PROVIDER is accessed during registration and Sheets must not be loaded that early
+        //not static, because this class is already accessed during mod initialization and Sheets must not be loaded that early
         this.baseMaterial = Sheets.CHEST_MAPPER.apply(Constants.id("solar_cooker"));
     }
 

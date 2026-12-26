@@ -14,12 +14,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 - with the recipe types `smoking` and `blasting` cooking took twice as long as intended since Minecraft 26.3 #58
 - an invalid id in the recipe blocked list crashed the game, now it is ignored #59
 - shift-click in the menu used wrong slots (hotbar, reflector slots) #60
+- a class for block textures was loaded too early, so textures of other mods could be missing (Fabric/Quilt)
 - the collected experience was lost when the cooker was broken or unloaded #61
 - renamed cookers lost their name when they were broken and the blocks always survived explosions as item #62
 - pipes of other mods could use the lid side and extract the input and the reflectors (NeoForge) #63
 - the recipe display of special recipes contained a wrong time #64
 - the vanilla recipe type could not be read while the config was not loaded (Forge, NeoForge) #65
 - the first item that was inserted into a cooker by pipes of other mods was never finished, and an item that replaced another one took over its progress (NeoForge) #66
+- JEI showed no solar cooking recipes on dedicated servers (Fabric/Quilt, NeoForge) (thanks to D3M0NQTR for the report) #51
 
 ## [26.3-5.3.1.0] - 2026-10-22
 ### Changed
