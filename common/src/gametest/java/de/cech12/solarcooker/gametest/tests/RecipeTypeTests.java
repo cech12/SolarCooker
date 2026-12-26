@@ -4,6 +4,8 @@ import com.mojang.serialization.JsonOps;
 import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.crafting.SolarCookingRecipe;
 import de.cech12.solarcooker.gametest.Config;
+import de.cech12.solarcooker.gametest.GameTestPlatform;
+import de.cech12.solarcooker.gametest.Platforms;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.TestUtils;
 import io.netty.buffer.Unpooled;
@@ -35,6 +37,7 @@ public final class RecipeTypeTests {
         tests.add("recipe_type/vanilla_recipes_are_converted", RecipeTypeTests::vanillaRecipesAreConverted);
         tests.add("recipe_type/serializer", RecipeTypeTests::serializer);
         tests.add("recipe_type/shown_cooking_time", RecipeTypeTests::shownCookingTime);
+        tests.add("recipe_type/recipes_are_sent_to_clients", RecipeTypeTests::recipesAreSentToClients);
     }
 
     private static SolarCookingRecipe recipe(GameTestHelper helper, String name) {
@@ -91,6 +94,21 @@ public final class RecipeTypeTests {
         TestUtils.assertEquals(helper, display.fuel(), SlotDisplay.Empty.INSTANCE, "shown fuel");
         TestUtils.assertEquals(helper, display.experience(), 0.3F, "shown experience");
         TestUtils.assertEquals(helper, display.duration(), 3000, "shown cooking time of the shining block");
+        helper.succeed();
+    }
+
+    /** Regression test for issue #51: JEI showed no recipes on dedicated servers, because the clients did not get them. */
+    public static void recipesAreSentToClients(GameTestHelper helper) {
+        if (Platforms.FORGE.equals(Platforms.current())) {
+            helper.succeed(); // no JEI integration
+            return;
+        }
+        var server = helper.getLevel().getServer();
+        for (RecipeType<?> type : List.<RecipeType<?>>of(Constants.SOLAR_COOKING_RECIPE_TYPE.get(), RecipeType.BLASTING, RecipeType.CAMPFIRE_COOKING, RecipeType.SMELTING, RecipeType.SMOKING)) {
+            var recipe = helper.getLevel().recipeAccess().getRecipes().stream().filter(holder -> holder.value().getType() == type).findFirst();
+            helper.assertTrue(recipe.isPresent(), "test setup broken: no recipe of the type " + type);
+            helper.assertTrue(GameTestPlatform.INSTANCE.isSentToClients(server, recipe.get().value()), "the recipe " + recipe.get().id() + " is not sent to the clients");
+        }
         helper.succeed();
     }
 

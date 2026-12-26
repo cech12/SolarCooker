@@ -1,6 +1,7 @@
 package de.cech12.solarcooker.jei;
 
 import de.cech12.solarcooker.Constants;
+import de.cech12.solarcooker.client.ClientRecipes;
 import de.cech12.solarcooker.crafting.SolarCookingRecipe;
 import de.cech12.solarcooker.platform.Services;
 import mezz.jei.api.IModPlugin;
@@ -9,12 +10,12 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeMap;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.stream.Collectors;
@@ -39,17 +40,15 @@ public class SolarCookerJEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) {
-            RecipeMap recipeMap = server.getRecipeManager().recipeMap();
-            registration.addRecipes(solarCookingCategory.getRecipeType(), recipeMap.byType(Constants.SOLAR_COOKING_RECIPE_TYPE.get()).stream().toList());
+        RecipeMap recipeMap = ClientRecipes.get();
+        registration.addRecipes(solarCookingCategory.getRecipeType(), recipeMap.byType(Constants.SOLAR_COOKING_RECIPE_TYPE.get()).stream().toList());
 
-            if (Services.CONFIG.areVanillaRecipesEnabled()) {
-                registration.addRecipes(solarCookingCategory.getRecipeType(), recipeMap.byType(Services.CONFIG.getRecipeType()).stream()
-                        .filter(recipe -> Services.CONFIG.isRecipeAllowed(recipe.id().identifier()))
-                        .map(recipe -> new RecipeHolder<>(recipe.id(), SolarCookingRecipe.convert(recipe.value(), server.registryAccess())))
-                        .collect(Collectors.toList()));
-            }
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null && Services.CONFIG.areVanillaRecipesEnabled()) {
+            registration.addRecipes(solarCookingCategory.getRecipeType(), recipeMap.byType(Services.CONFIG.getRecipeType()).stream()
+                    .filter(recipe -> Services.CONFIG.isRecipeAllowed(recipe.id().identifier()))
+                    .map(recipe -> new RecipeHolder<>(recipe.id(), SolarCookingRecipe.convert(recipe.value(), level.registryAccess())))
+                    .collect(Collectors.toList()));
         }
     }
 

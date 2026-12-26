@@ -10,6 +10,7 @@ import de.cech12.solarcooker.init.ModMenuTypes;
 import de.cech12.solarcooker.init.ModRecipeTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -20,6 +21,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 @Mod(Constants.MOD_ID)
@@ -54,6 +56,18 @@ public class NeoForgeSolarCookerMod {
     @SubscribeEvent
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.Item.BLOCK, Constants.SOLAR_COOKER_ENTITY_TYPE.get(), WorldlyContainerWrapper::new);
+    }
+
+    @SubscribeEvent
+    public static void sendRecipes(OnDatapackSyncEvent event) {
+        //the clients need the recipes for JEI, Minecraft itself does not send them
+        event.sendRecipes(
+                Constants.SOLAR_COOKING_RECIPE_TYPE.get(),
+                RecipeType.BLASTING,
+                RecipeType.CAMPFIRE_COOKING,
+                RecipeType.SMELTING,
+                RecipeType.SMOKING
+        );
     }
 
     @SubscribeEvent

@@ -2,6 +2,7 @@ package de.cech12.solarcooker.init;
 
 import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.crafting.SolarCookingRecipe;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -18,7 +19,14 @@ public class ModRecipeTypes {
         Constants.SOLAR_COOKING_RECIPE_TYPE = () -> SOLAR_COOKING_RECIPE_TYPE;
     }
 
-    public static void init() {}
+    public static void init() {
+        //the clients need the recipes for JEI, Minecraft itself does not send them
+        RecipeSynchronization.synchronizeRecipeSerializer(SolarCookingRecipe.SERIALIZER);
+        RecipeSynchronization.synchronizeRecipeSerializer(RecipeSerializer.BLASTING_RECIPE);
+        RecipeSynchronization.synchronizeRecipeSerializer(RecipeSerializer.CAMPFIRE_COOKING_RECIPE);
+        RecipeSynchronization.synchronizeRecipeSerializer(RecipeSerializer.SMELTING_RECIPE);
+        RecipeSynchronization.synchronizeRecipeSerializer(RecipeSerializer.SMOKING_RECIPE);
+    }
 
     private static <T extends AbstractCookingRecipe> RecipeType<T> registerRecipe(String name) {
         return Registry.register(BuiltInRegistries.RECIPE_TYPE, Constants.id(name), new RecipeType<>() {});
