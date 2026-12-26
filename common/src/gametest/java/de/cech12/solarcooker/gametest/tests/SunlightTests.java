@@ -4,6 +4,7 @@ import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.ModTags;
 import de.cech12.solarcooker.blockentity.SolarCookerBlockEntity;
 import de.cech12.solarcooker.gametest.Cookers;
+import de.cech12.solarcooker.gametest.Day;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.Night;
 import de.cech12.solarcooker.gametest.TestUtils;
@@ -25,7 +26,7 @@ import java.util.Map;
 public final class SunlightTests {
 
     private static final BlockPos POS = TestUtils.CENTER;
-    /** ticks until the light engine has processed changed blocks */
+    /** ticks in which the light engine usually processes changed blocks; it has its own thread, so a busy machine needs more */
     private static final int LIGHT_UPDATE = 20;
 
     private SunlightTests() {}
@@ -45,7 +46,7 @@ public final class SunlightTests {
     /** The placed block really ticks and cooks in the sun (recipe of the test data pack: 40 ticks). */
     public static void cooksInTheWorld(GameTestHelper helper) {
         SolarCookerBlockEntity cooker = Cookers.place(helper, POS);
-        helper.startSequence()
+        Day.startSequence(helper)
                 .thenWaitUntil(() -> helper.assertTrue(Cookers.isSunlit(helper, cooker), "the cooker is not sunlit"))
                 .thenExecute(() -> {
                     helper.assertFalse(Cookers.isCooking(helper, cooker), "the empty cooker is cooking");
@@ -75,18 +76,18 @@ public final class SunlightTests {
                 }
             }
         }
-        helper.runAfterDelay(LIGHT_UPDATE, () -> {
+        Day.startSequence(helper).thenIdle(LIGHT_UPDATE).thenWaitUntil(() -> {
             TestUtils.assertEquals(helper, cooker.isSunlit(), sunlit, "sunlit below " + block);
             TestUtils.assertEquals(helper, Cookers.isSunlit(helper, cooker), sunlit, "sunlit state below " + block);
-            helper.succeed();
-        });
+        }).thenSucceed();
     }
 
     /** Rain stops the cooker, but not below a shining block. */
     public static void rain(GameTestHelper helper) {
         SolarCookerBlockEntity cooker = Cookers.place(helper, POS);
-        helper.runAfterDelay(LIGHT_UPDATE, () -> {
-            helper.assertTrue(cooker.isSunlit(), "test setup broken: not sunlit without rain");
+        Day.startSequence(helper).thenWaitUntil(() ->
+            helper.assertTrue(cooker.isSunlit(), "test setup broken: not sunlit without rain")
+        ).thenExecute(() -> {
             boolean inRain;
             boolean inRainWithShiningBlock;
             helper.getLevel().setRainLevel(1);
@@ -98,8 +99,7 @@ public final class SunlightTests {
             }
             helper.assertFalse(inRain, "the cooker is sunlit in the rain");
             helper.assertTrue(inRainWithShiningBlock, "the shining block does not work in the rain");
-            helper.succeed();
-        });
+        }).thenSucceed();
     }
 
     /** At night only the shining block works (environment "night"). */

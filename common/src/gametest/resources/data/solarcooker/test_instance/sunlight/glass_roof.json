@@ -3,5 +3,5 @@
   "function": "solarcooker:sunlight/glass_roof",
   "environment": "solarcooker:default",
   "structure": "solarcooker:platform",
-  "max_ticks": 100
+  "max_ticks": 2000
 }
