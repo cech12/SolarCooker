@@ -1,7 +1,9 @@
 package de.cech12.solarcooker.gametest;
 
 import net.minecraft.core.Holder;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.Map;
@@ -51,5 +53,14 @@ public interface IGameTestPlatform {
      * @return true if the item supports the enchantment
      */
     boolean canEnchant(ItemStack stack, Holder<Enchantment> enchantment);
+
+    /**
+     * Checks if the server sends a recipe to the clients, so JEI can show it on dedicated servers.
+     *
+     * @param server running server
+     * @param recipe recipe to check
+     * @return true if the recipe is sent, always false on Forge (no JEI integration)
+     */
+    boolean isSentToClients(MinecraftServer server, Recipe<?> recipe);
 
 }
