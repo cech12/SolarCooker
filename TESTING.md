@@ -148,6 +148,7 @@ are affected by a known issue (see below).
 | Vanilla recipes can be disabled completely or one by one | `cooking/vanilla_recipes_can_be_disabled`, `cooking/recipes_can_be_blocked`, `cooking/invalid_blocked_recipe` |
 | Special recipes have their own time and priority over vanilla recipes | `cooking/data_pack_recipes` |
 | Recipe type and serializer, conversion of vanilla recipes for JEI and REI | `recipe_type/serializer`, `recipe_type/vanilla_recipes_are_converted`, `recipe_type/shown_cooking_time` |
+| Recipes are sent to the clients for JEI, also by dedicated servers (Fabric, NeoForge) | `recipe_type/recipes_are_sent_to_clients` |
 
 ### Menu and lid
 

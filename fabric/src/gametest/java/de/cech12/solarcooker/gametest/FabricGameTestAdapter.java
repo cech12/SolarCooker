@@ -3,10 +3,13 @@ package de.cech12.solarcooker.gametest;
 import de.cech12.solarcooker.platform.FabricConfigHelper;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.impl.recipe.sync.RecipeSyncImpl;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.lang.reflect.Field;
@@ -113,6 +116,11 @@ public final class FabricGameTestAdapter implements ModInitializer, IGameTestPla
     @Override
     public boolean canEnchant(ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.value().canEnchant(stack);
+    }
+
+    @Override
+    public boolean isSentToClients(MinecraftServer server, Recipe<?> recipe) {
+        return RecipeSyncImpl.isSynced(recipe.getSerializer());
     }
 
 }

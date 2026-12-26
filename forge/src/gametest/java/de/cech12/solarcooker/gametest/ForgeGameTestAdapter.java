@@ -4,7 +4,9 @@ import com.electronwill.nightconfig.core.CommentedConfig;
 import de.cech12.solarcooker.platform.ForgeConfigHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.common.Mod;
@@ -126,6 +128,11 @@ public final class ForgeGameTestAdapter implements IGameTestPlatform {
     @Override
     public boolean canEnchant(ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.value().canEnchant(stack);
+    }
+
+    @Override
+    public boolean isSentToClients(MinecraftServer server, Recipe<?> recipe) {
+        return false;
     }
 
 }
