@@ -52,8 +52,8 @@ and game tests in one job, then the server start test, for every loader on every
 ## Do not
 
 - Push directly to version branches (`26.x`, `1.21.1`, ...) or `main`. Use a feature branch and a pull request.
-- Create tags or releases, touch the publish jobs of the CI or any secrets. Change `mod_version` only in a bugfix pull
-  request, together with its CHANGELOG entry (4th digit for bugfixes); the maintainer tags and releases.
+- Create tags or releases, touch the publish jobs of the CI or any secrets. Do not change
+  `mod_version`: changes get a CHANGELOG entry under `## [Unreleased]`, the maintainer sets the version with the release.
 - Change mod behavior in a test-only PR. If a test reveals a bug that is not fixed in the same pull request, mark it
   with `KnownIssues` and open an issue.
 
@@ -61,8 +61,8 @@ and game tests in one job, then the server start test, for every loader on every
 
 - The server ticks with `SolarCookerBlockEntity#tick`, the client with `lidAnimateTick`. The lid logic runs on the server
   and is sent as block event.
-- `cookTimeTotal` is only calculated when the input changes and after a finished item. Changed config values and added
-  or removed reflectors count from the next item on.
+- `cookTimeTotal` is only calculated when the input changes and when an item starts to cook. Changed config values and
+  added or removed reflectors do not change the time of an item that already cooks.
 - The menu slots are: input 0, output 1, reflectors 2 and 3, main inventory 4 - 30, hotbar 31 - 39.
-- `getPlatformName()` is wrong on NeoForge (KI-1), so the tests detect the loader by its classes (`Platforms`).
+- The tests detect the loader by its classes (`Platforms`), independent of the tested `getPlatformName()`.
 - `blockstates/reflector.json` is a leftover without block, its models do not exist.

@@ -4,8 +4,6 @@ import com.mojang.serialization.JsonOps;
 import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.crafting.SolarCookingRecipe;
 import de.cech12.solarcooker.gametest.Config;
-import de.cech12.solarcooker.gametest.KnownIssues;
-import de.cech12.solarcooker.gametest.Platforms;
 import de.cech12.solarcooker.gametest.SolarCookerGameTests;
 import de.cech12.solarcooker.gametest.TestUtils;
 import io.netty.buffer.Unpooled;
@@ -53,7 +51,9 @@ public final class RecipeTypeTests {
             SolarCookingRecipe solar = SolarCookingRecipe.convert(recipe);
             SingleRecipeInput input = new SingleRecipeInput(new ItemStack(recipe.input().items().findFirst().orElseThrow()));
             helper.assertTrue(solar.matches(input, helper.getLevel()) && ItemStack.matches(solar.assemble(input), recipe.assemble(input)), "wrong result of " + holder.id());
-            TestUtils.assertEquals(helper, solar.cookingTime(), recipe.cookingTime() * 4, "cooking time of " + holder.id());
+            // the recipes of smokers and blast furnaces contain the time of a furnace, these blocks need half of it
+            int factor = recipe.getType() == RecipeType.SMOKING || recipe.getType() == RecipeType.BLASTING ? 2 : 4;
+            TestUtils.assertEquals(helper, solar.cookingTime(), recipe.cookingTime() * factor, "cooking time of " + holder.id());
             TestUtils.assertEquals(helper, solar.experience(), recipe.experience(), "experience of " + holder.id());
             TestUtils.assertEquals(helper, solar.category(), recipe.category(), "category of " + holder.id());
             TestUtils.assertEquals(helper, solar.group(), recipe.group(), "group of " + holder.id());
@@ -92,8 +92,8 @@ public final class RecipeTypeTests {
         TestUtils.assertEquals(helper, display.craftingStation(), new SlotDisplay.ItemSlotDisplay(Constants.SOLAR_COOKER_ITEM.get()), "shown crafting station");
         TestUtils.assertEquals(helper, display.fuel(), SlotDisplay.Empty.INSTANCE, "shown fuel");
         TestUtils.assertEquals(helper, display.experience(), 0.3F, "shown experience");
-        KnownIssues.run(helper, "KI-11: the recipe display multiplies the time of special recipes with the cook time factor", Platforms.ALL, () ->
-                TestUtils.assertEquals(helper, display.duration(), 3000, "shown cooking time of the shining block"));
+        TestUtils.assertEquals(helper, display.duration(), 3000, "shown cooking time of the shining block");
+        helper.succeed();
     }
 
 }
