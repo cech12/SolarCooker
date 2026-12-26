@@ -2,8 +2,8 @@ package de.cech12.solarcooker.rei;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.crafting.SolarCookingRecipe;
-import de.cech12.solarcooker.platform.Services;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
 import me.shedaniel.rei.api.common.display.DisplaySerializer;
@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class SolarCookingReiDisplay extends BasicDisplay {
+    //must not be part of the category, because the category is a client class that does not exist on dedicated servers
+    public static final CategoryIdentifier<SolarCookingReiDisplay> SOLAR_COOKING_ID = CategoryIdentifier.of(Constants.MOD_ID, Constants.SOLAR_COOKING_NAME);
     public static DisplaySerializer<SolarCookingReiDisplay> SERIALIZER = serializer();
 
     private final float xp;
@@ -34,7 +36,7 @@ public class SolarCookingReiDisplay extends BasicDisplay {
                 List.of(EntryIngredients.of(recipe.value().assemble(new SingleRecipeInput(new ItemStack(recipe.value().input().items().findFirst().get().value()))))),
                 Optional.of(recipe.id().identifier()),
                 (recipe.value()).experience(),
-                recipe.value() instanceof SolarCookingRecipe ? recipe.value().cookingTime() : (recipe.value().cookingTime() * Services.CONFIG.getCookTimeFactor()));
+                recipe.value().cookingTime() * SolarCookingRecipe.getCookTimeFactor(recipe.value()));
     }
 
     public SolarCookingReiDisplay(List<EntryIngredient> input, List<EntryIngredient> output, Optional<Identifier> id, CompoundTag tag) {
@@ -49,7 +51,7 @@ public class SolarCookingReiDisplay extends BasicDisplay {
 
     @Override
     public CategoryIdentifier<?> getCategoryIdentifier() {
-        return SolarCookingReiDisplayCategory.ID;
+        return SOLAR_COOKING_ID;
     }
 
     @Override

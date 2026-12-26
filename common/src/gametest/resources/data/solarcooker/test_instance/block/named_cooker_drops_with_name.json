@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "solarcooker:block/named_cooker_drops_with_name",
+  "environment": "solarcooker:default",
+  "structure": "solarcooker:platform",
+  "max_ticks": 100
+}

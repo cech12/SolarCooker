@@ -22,7 +22,7 @@ import java.util.List;
 
 public class SolarCookingReiDisplayCategory implements DisplayCategory<SolarCookingReiDisplay> {
 
-    public static final CategoryIdentifier<SolarCookingReiDisplay> ID = CategoryIdentifier.of(Constants.MOD_ID, Constants.SOLAR_COOKING_NAME);
+    public static final CategoryIdentifier<SolarCookingReiDisplay> ID = SolarCookingReiDisplay.SOLAR_COOKING_ID;
 
     @Override
     public CategoryIdentifier<? extends SolarCookingReiDisplay> getCategoryIdentifier() {
