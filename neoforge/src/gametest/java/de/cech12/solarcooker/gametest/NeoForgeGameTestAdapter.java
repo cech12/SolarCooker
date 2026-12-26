@@ -4,12 +4,16 @@ import de.cech12.solarcooker.Constants;
 import de.cech12.solarcooker.platform.NeoForgeConfigHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.lang.reflect.Field;
@@ -117,6 +121,11 @@ public final class NeoForgeGameTestAdapter implements IGameTestPlatform {
     @Override
     public boolean canEnchant(ItemStack stack, Holder<Enchantment> enchantment) {
         return stack.supportsEnchantment(enchantment);
+    }
+
+    @Override
+    public boolean isSentToClients(MinecraftServer server, Recipe<?> recipe) {
+        return NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(server.getPlayerList(), null)).getRecipeTypesToSend().contains(recipe.getType());
     }
 
 }

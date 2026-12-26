@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 - the recipe display of special recipes contained a wrong time #64
 - the vanilla recipe type could not be read while the config was not loaded (Forge, NeoForge) #65
 - the first item that was inserted into a cooker by pipes of other mods was never finished, and an item that replaced another one took over its progress (NeoForge) #66
+- JEI showed no solar cooking recipes on dedicated servers (Fabric/Quilt, NeoForge) (thanks to D3M0NQTR for the report) #51
 
 ## [26.2-5.2.2.0] - 2026-09-05
 ### Added
