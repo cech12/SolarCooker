@@ -35,11 +35,11 @@ public class SolarCookerBlockEntityRenderer implements BlockEntityRenderer<Solar
     public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(Constants.id("solar_cooker"), "main");
 
     private static final Map<Direction, Transformation> TRANSFORMATIONS;
-    private static final SpriteId MATERIAL_BASE = Sheets.CHEST_MAPPER.apply(Constants.id("solar_cooker"));
 
     private final SpriteGetter sprites;
     private final ItemModelResolver itemModelResolver;
     private final SolarCookerModel model;
+    private final SpriteId baseMaterial;
 
     static {
         TRANSFORMATIONS = Util.makeEnumMap(Direction.class, SolarCookerBlockEntityRenderer::createModelTransformation);
@@ -49,6 +49,8 @@ public class SolarCookerBlockEntityRenderer implements BlockEntityRenderer<Solar
         this.sprites = context.sprites();
         this.itemModelResolver = context.itemModelResolver();
         this.model = new SolarCookerModel(context.bakeLayer(SolarCookerBlockEntityRenderer.MODEL_LAYER_LOCATION));
+        //not static, because PROVIDER is accessed during registration and Sheets must not be loaded that early
+        this.baseMaterial = Sheets.CHEST_MAPPER.apply(Constants.id("solar_cooker"));
     }
 
     @Override
@@ -74,7 +76,7 @@ public class SolarCookerBlockEntityRenderer implements BlockEntityRenderer<Solar
     public void submit(@NotNull SolarCookerRenderState state, @NotNull PoseStack poseStack, @NotNull SubmitNodeCollector submitNodeCollector, @NotNull CameraRenderState camera) {
         poseStack.pushPose();
         poseStack.mulPose(modelTransformation(state.facing));
-        submitNodeCollector.submitModel(model, state, poseStack, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, MATERIAL_BASE, this.sprites, 0);
+        submitNodeCollector.submitModel(model, state, poseStack, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, this.baseMaterial, this.sprites, 0);
         //render item
         ItemStackRenderState itemStackRenderState = state.stack;
         if (!itemStackRenderState.isEmpty()) {
