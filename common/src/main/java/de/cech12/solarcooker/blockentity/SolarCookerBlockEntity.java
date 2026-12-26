@@ -283,7 +283,7 @@ public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements 
                     entity.cookTime = 0;
                 }
             } else if (!isSunlit && entity.cookTime > 0) {
-                entity.cookTime = Math.clamp(entity.cookTime - 2, 0, Math.max(0, entity.cookTimeTotal));
+                entity.cookTime = Math.clamp(entity.cookTime - 2L, 0, Math.max(0, entity.cookTimeTotal));
             }
 
             boolean isBurning = entity.cookTime > 0;
