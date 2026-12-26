@@ -37,7 +37,7 @@ versionRange="${rei_version_range}"
 referralUrl="https://github.com/shedaniel/RoughlyEnoughItems"
 ordering="NONE"
 side="BOTH"
-# needed by REI: older versions crash with NeoForge 26.3 (wrong mixin target)
+# needed by REI
 [[dependencies.${mod_id}]]
 modId="architectury"
 type="optional"

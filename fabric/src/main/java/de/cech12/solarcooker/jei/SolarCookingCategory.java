@@ -13,7 +13,7 @@ public class SolarCookingCategory extends AbstractCookingCategory<SolarCookingRe
 
     public SolarCookingCategory(IGuiHelper guiHelper) {
         super(guiHelper, new IRecipeHolderType.JeiRecipeHolderType<>(Constants.id(Constants.SOLAR_COOKING_NAME)),
-                Constants.SOLAR_COOKER_BLOCK.get(), "gui.jei.category.smelting", (int) (200 * Services.CONFIG.getCookTimeFactor()));
+                Constants.SOLAR_COOKER_BLOCK.get(), "gui.jei.category.smelting", (int) (200 * Services.CONFIG.getCookTimeFactor()), 82, 54);
     }
 
     @Override
