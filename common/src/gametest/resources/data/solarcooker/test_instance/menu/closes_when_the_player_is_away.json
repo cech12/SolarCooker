@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "solarcooker:menu/closes_when_the_player_is_away",
+  "environment": "solarcooker:default",
+  "structure": "solarcooker:platform",
+  "max_ticks": 100
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "solarcooker:item/recipes_are_unlocked",
+  "environment": "solarcooker:default",
+  "structure": "solarcooker:platform",
+  "max_ticks": 100
+}
