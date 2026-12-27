@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 public class SolarCookerReflectorSlot extends Slot {
 
     public SolarCookerReflectorSlot(Container inventoryIn, int slotIndex, int xPosition, int yPosition) {
-        super(inventoryIn, slotIndex, xPosition, yPosition);
+        super(inventoryIn, slotIndex, xPosition, yPosition, Slot.Section.CONTAINER);
     }
 
     @Override

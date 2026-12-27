@@ -42,7 +42,7 @@ public class SolarCookerContainer extends AbstractContainerMenu {
         this.level = playerInventoryIn.player.level();
 
         //add cooker inventory slots
-        this.addSlot(new Slot(cooker, 0, 56, 17));
+        this.addSlot(new Slot(cooker, 0, 56, 17, Slot.Section.INPUT));
         this.addSlot(new SolarCookerResultSlot(playerInventoryIn.player, cooker, 1, 116, 35));
         //add reflector slots
         this.addSlot(new SolarCookerReflectorSlot(cooker, 2, 153, 7));
@@ -51,11 +51,11 @@ public class SolarCookerContainer extends AbstractContainerMenu {
         //add player inventory
         for(int playerInvRow = 0; playerInvRow < 3; ++playerInvRow) {
             for(int j1 = 0; j1 < 9; ++j1) {
-                this.addSlot(new Slot(playerInventoryIn, j1 + playerInvRow * 9 + 9, 8 + j1 * 18, 84 + playerInvRow * 18));
+                this.addSlot(new Slot(playerInventoryIn, j1 + playerInvRow * 9 + 9, 8 + j1 * 18, 84 + playerInvRow * 18, Slot.Section.INVENTORY));
             }
         }
         for(int playerHotbarSlot = 0; playerHotbarSlot < 9; ++playerHotbarSlot) {
-            this.addSlot(new Slot(playerInventoryIn, playerHotbarSlot, 8 + playerHotbarSlot * 18, 142));
+            this.addSlot(new Slot(playerInventoryIn, playerHotbarSlot, 8 + playerHotbarSlot * 18, 142, Slot.Section.HOTBAR));
         }
 
         this.addDataSlots(this.data);

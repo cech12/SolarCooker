@@ -30,6 +30,7 @@ import org.joml.Matrix4f;
 import java.util.Map;
 
 public class SolarCookerBlockEntityRenderer implements BlockEntityRenderer<SolarCookerBlockEntity, SolarCookerRenderState> {
+    public static final BlockEntityRendererProvider<SolarCookerBlockEntity, SolarCookerRenderState> PROVIDER = SolarCookerBlockEntityRenderer::new;
 
     public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(Constants.id("solar_cooker"), "main");
 

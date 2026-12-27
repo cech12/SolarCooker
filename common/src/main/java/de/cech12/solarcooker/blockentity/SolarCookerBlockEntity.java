@@ -12,7 +12,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -247,7 +247,7 @@ public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements 
 
     @Override
     @NotNull
-    public CompoundTag getUpdateTag(@NotNull HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(@NotNull HolderGetter.Provider provider) {
         return this.saveWithoutMetadata(provider);
     }
 
@@ -283,7 +283,7 @@ public class SolarCookerBlockEntity extends BaseContainerBlockEntity implements 
                     entity.cookTime = 0;
                 }
             } else if (!isSunlit && entity.cookTime > 0) {
-                entity.cookTime = Mth.clamp(entity.cookTime - 2, 0, entity.cookTimeTotal);
+                entity.cookTime = Math.clamp(entity.cookTime - 2L, 0, Math.max(0, entity.cookTimeTotal));
             }
 
             boolean isBurning = entity.cookTime > 0;

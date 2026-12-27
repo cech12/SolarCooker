@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -83,7 +83,7 @@ public final class BlockTests {
         BlockState state = Constants.SOLAR_COOKER_BLOCK.get().defaultBlockState();
         TestUtils.assertEquals(helper, state.getDestroySpeed(helper.getLevel(), helper.absolutePos(POS)), 2.5F, "hardness");
         TestUtils.assertEquals(helper, state.getBlock().getExplosionResistance(), 3.5F, "explosion resistance");
-        TestUtils.assertEquals(helper, state.getSoundType(), SoundType.WOOD, "sound");
+        TestUtils.assertEquals(helper, state.getSounds().orElseThrow(), BlockSoundSets.WOOD, "sound");
         TestUtils.assertEquals(helper, state.getMapColor(helper.getLevel(), helper.absolutePos(POS)), MapColor.WOOD, "map color");
         TestUtils.assertEquals(helper, state.getRenderShape(), RenderShape.MODEL, "render shape");
         helper.assertTrue(state.is(BlockTags.MINEABLE_WITH_AXE), "the cooker is not mined with an axe");
@@ -99,7 +99,7 @@ public final class BlockTests {
         TestUtils.assertEquals(helper, state.getLightEmission(), 15, "light");
         TestUtils.assertEquals(helper, state.getDestroySpeed(helper.getLevel(), helper.absolutePos(POS)), 5F, "hardness");
         TestUtils.assertEquals(helper, state.getBlock().getExplosionResistance(), 6F, "explosion resistance");
-        TestUtils.assertEquals(helper, state.getSoundType(), SoundType.METAL, "sound");
+        TestUtils.assertEquals(helper, state.getSounds().orElseThrow(), BlockSoundSets.METAL, "sound");
         TestUtils.assertEquals(helper, state.getMapColor(helper.getLevel(), helper.absolutePos(POS)), MapColor.DIAMOND, "map color");
         helper.assertTrue(state.is(BlockTags.MINEABLE_WITH_PICKAXE), "the shining block is not mined with a pickaxe");
         helper.assertTrue(TestUtils.player(helper, GameType.SURVIVAL, new ItemStack(Items.IRON_PICKAXE)).hasCorrectToolForDrops(state), "no drop with an iron pickaxe");
@@ -129,7 +129,7 @@ public final class BlockTests {
     }
 
     private static List<ItemStack> drops(GameTestHelper helper, BlockState state) {
-        return Block.getDrops(state, helper.getLevel(), helper.absolutePos(POS), helper.getLevel().getBlockEntity(helper.absolutePos(POS)));
+        return Block.getDrops(state, helper.getLevel(), helper.absolutePos(POS), helper.getLevel().getBlockEntity(helper.absolutePos(POS)), null, ItemStack.EMPTY);
     }
 
     public static void dropsItself(GameTestHelper helper) {
